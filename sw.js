@@ -1,10 +1,11 @@
 /* ═══════════════════════════════════════════════════════════════
-   دیدبان — سرویس‌ورکر (v0.9)
-   • پوستهٔ برنامه (APP shell) در کش
+   دیدبان — سرویس‌ورکر (نسخهٔ ۰٫۹٫۱ / version 10)
+   • پوستهٔ برنامه (app shell) در کش
    • به‌روزرسانی با جریان SKIP_WAITING ← رفرش صفحه
    • Web Push + notificationclick
    ═══════════════════════════════════════════════════════════════ */
-const CACHE = "didban-shell-v9";
+const CACHE = "didban-shell-v10";
+const APP_VERSION = 10;
 const SHELL = ["./", "./index.html", "./version.json"];
 
 self.addEventListener("install", event => {
@@ -31,7 +32,7 @@ self.addEventListener("message", event => {
     return;
   }
   if(d && d.type === "PING" && event.source){
-    try{ event.source.postMessage({ type:"PONG", version:9 }); }catch(e){}
+    try{ event.source.postMessage({ type:"PONG", version:APP_VERSION }); }catch(e){}
   }
 });
 
@@ -42,7 +43,9 @@ self.addEventListener("fetch", event => {
   let url;
   try{ url = new URL(req.url); }catch(e){ return; }
   if(url.origin !== self.location.origin) return;          // فقط دارایی‌های هم‌دامنه
-  if(url.pathname.indexOf("/v1/") > -1) return;            // درخواست‌های API عبور می‌کنند
+  if(url.pathname.indexOf("/auth/v1/") > -1) return;       // درخواست‌های Supabase عبور می‌کنند
+  if(url.pathname.indexOf("/rest/v1/") > -1) return;
+  if(url.pathname.indexOf("/realtime/") > -1) return;
   event.respondWith(
     fetch(req).then(res => {
       if(res && res.status === 200 && res.type === "basic"){

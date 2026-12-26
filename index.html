@@ -264,6 +264,8 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 .chip:active{transform:scale(.96)}
 .err-msg{color:var(--rose);font-size:12.5px;font-weight:700;margin-top:8px;display:none}
 .err-msg.show{display:block}
+.field-hint{font-size:11px;font-weight:700;color:var(--ink2);line-height:1.85;margin-top:7px;
+  border-inline-start:3px solid var(--line);padding-inline-start:8px}
 .actions-row{display:flex;gap:9px;align-items:stretch;margin-top:14px}
 .actions-row .btn-primary{flex:1}
 .link-map{display:flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;background:var(--card);
@@ -527,7 +529,8 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
   html,body,.appbar,.tabbar,.panel,.slip,.tcard,.modal,.notice,.chip,.fchip,.qchip,.badge,.code-tag,.empty,
   .btn-ghost,.btn-wide,.act,.tab,.searchbox,.sortbox,.quick-toggle,.field input,.icon-btn,.addr-refresh,
   .theme-btn,.dd-btn,.dd-menu,.healthbar,.near,.link-map,.mbtn,.layer-btn,.tool,.compass,.compass-read,
-  .compass-state,.pill,.count-chip,.tcard .tip,.pop-acts button,.pop-acts a,.shared-item,.auth-card{
+  .compass-state,.pill,.count-chip,.tcard .tip,.pop-acts button,.pop-acts a,.shared-item,.auth-card,
+  .acard,.acard > summary,.pstat,.pcard,.switch-row,.acct-actions,.chat-item,.chat-msg,.pcard .pc-av{
     transition:background-color .32s ease,color .28s ease,border-color .28s ease,fill .28s ease,stroke .28s ease,
                transform .18s cubic-bezier(.22,1,.36,1),box-shadow .2s ease}
 }
@@ -664,7 +667,60 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 .otp-send .btn-ghost.cool{background:var(--elev);color:var(--ink2);border-color:var(--line)}
 /* ─── نمای حساب ─── */
 .acct-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--paper);border:1.5px solid var(--line);
-  border-radius:10px;padding:4px;margin-bottom:12px}
+  border-radius:10px;padding:4px;margin-bottom:14px}
+/* ─── چیدمان تازهٔ تب «حساب» ─── */
+.acct-wrap{display:flex;flex-direction:column;gap:14px}
+.profile-card.pcard{position:relative;border-radius:14px;padding:0;overflow:hidden;box-shadow:6px 6px 0 var(--shadow);
+  transition:transform .24s cubic-bezier(.22,1,.36,1),box-shadow .24s cubic-bezier(.22,1,.36,1),
+             background-color .32s ease,border-color .28s ease}
+.profile-card.pcard:hover{transform:translateY(-2px);box-shadow:8px 10px 0 var(--shadow)}
+.pcard .pc-rail{position:absolute;inset-inline-start:0;top:0;bottom:0;width:5px;
+  background:linear-gradient(180deg,var(--orange),var(--ochre))}
+.pcard .pc-top{padding:14px 15px 10px;display:flex;align-items:center;gap:12px}
+.pcard .pc-av{width:48px;height:48px;font-size:18px;border:2px solid var(--ink);
+  box-shadow:0 0 0 4px var(--card),0 0 0 5px var(--line)}
+.pcard-id{min-width:0;flex:1}
+.pcard-id h3{margin:0;font-size:19px;font-weight:800;line-height:1.5;color:var(--ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
+.pcard-id .pc-sub{display:block;font-size:11.5px;font-weight:700;color:var(--ink2);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard-acts{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+.pstats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 15px 14px}
+.pstat{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-width:0;
+  transition:background-color .26s ease,border-color .26s ease,transform .2s cubic-bezier(.22,1,.36,1)}
+.pstat:hover{border-color:var(--ink);transform:translateY(-2px)}
+.pstat b{display:block;font-size:17px;font-weight:800;line-height:1.5;color:var(--ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pstat b.ok{color:var(--cyan)}
+.pstat span{display:block;font-size:9.5px;font-weight:800;letter-spacing:.04em;color:var(--ink2);line-height:1.7}
+/* کارت‌های بخش‌بندی‌شده (بازشوونده) */
+.acard{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0}
+.acard + .acard{margin-top:12px}
+.acard > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:13px 14px;
+  border-bottom:1px solid transparent;min-height:52px;transition:background-color .22s ease,border-color .22s ease}
+.acard > summary::-webkit-details-marker{display:none}
+.acard > summary:hover{background:var(--paper)}
+.acard[open] > summary{border-bottom-color:var(--line);background:var(--paper)}
+.acard .anum{flex:0 0 auto;width:24px;height:24px;border-radius:7px;background:var(--inv-bg);color:var(--inv-fg);
+  display:grid;place-items:center;font-size:11.5px;font-weight:800}
+.acard .atitle{font-size:14.5px;font-weight:800;color:var(--ink);line-height:1.6}
+.acard .asub{display:block;font-size:10.5px;font-weight:700;color:var(--ink2);line-height:1.7}
+.acard .achev{margin-inline-start:auto;flex:0 0 auto;color:var(--ink2);
+  transition:transform .26s cubic-bezier(.22,1,.36,1)}
+.acard[open] > summary .achev{transform:rotate(180deg)}
+.acard-body{padding:13px 14px 15px}
+.acard[open] > .acard-body{animation:acOpen .3s cubic-bezier(.22,1,.36,1) both}
+@keyframes acOpen{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.switch-row{display:flex;align-items:center;gap:11px;background:var(--paper);border:1px solid var(--line);
+  border-radius:11px;padding:11px 12px}
+.switch-row .sr-txt{flex:1;min-width:0}
+.switch-row .sr-txt b{display:block;font-size:13px;font-weight:800;color:var(--ink);line-height:1.7}
+.switch-row .sr-txt small{display:block;font-size:11px;font-weight:600;color:var(--ink2);line-height:1.8}
+.notif-scroll{max-height:264px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  scroll-behavior:smooth;padding-inline-end:2px}
+.acct-actions{margin-top:16px;padding-top:13px;border-top:1px dashed var(--line);display:flex;gap:9px;flex-wrap:wrap}
+.acct-actions .btn-ghost{flex:1;min-width:150px}
+.btn-ghost.warn-ghost{border-color:var(--danger-line);color:var(--rose);background:var(--danger-bg)}
 .profile-card{background:var(--card);border:1.5px solid var(--ink);border-radius:10px;padding:13px 14px;
   box-shadow:4px 4px 0 var(--shadow);margin-bottom:12px}
 .profile-card .pc-top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
@@ -746,7 +802,7 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
       </svg>
       <div>
         <h1 id="authTitle">دیدبان</h1>
-        <span class="sub">ثبت موقعیت دوربین‌های منطقه · نسخهٔ ۰٫۹</span>
+        <span class="sub">ثبت موقعیت دوربین‌های منطقه · نسخهٔ ۰٫۹٫۱</span>
       </div>
     </div>
     <div class="auth-tabs" role="tablist" aria-label="حالت ورود">
@@ -810,7 +866,7 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
       </svg>
       <div>
         <h1>دیدبان</h1>
-        <span class="sub">ثبت موقعیت دوربین‌های منطقه · نسخهٔ ۰٫۹</span>
+        <span class="sub">ثبت موقعیت دوربین‌های منطقه · نسخهٔ ۰٫۹٫۱</span>
       </div>
     </div>
     <div class="bar-right">
@@ -963,14 +1019,15 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
           </div>
           <!-- ۰۳ نوع -->
           <div class="fsec">
-            <div class="fsec-h"><span class="num mono">03</span><span class="micro">نوع دوربین — الزامی</span><span class="rule"></span></div>
+            <div class="fsec-h"><span class="num mono">03</span><span class="micro">نوع دوربین — اختیاری</span><span class="rule"></span></div>
             <div class="dd" id="typeDD">
               <button type="button" class="dd-btn" id="typeDDBtn" aria-haspopup="listbox" aria-expanded="false">
                 <span class="dd-val" id="typeDDVal"><i class="swatch"></i><span class="t">انتخاب نوع دوربین</span></span>
                 <svg class="dd-caret" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
               </button>
               <div class="chips dd-menu" id="typeChips" role="listbox" aria-label="نوع دوربین" hidden>
-                <div class="dd-hint">نوع دوربین — یکی را انتخاب کنید</div>
+                <div class="dd-hint">نوع دوربین — اختیاری؛ می‌توانید «نامشخص» بگذارید</div>
+                <button class="chip" data-type="" role="option"><i></i>انتخاب نشده / نامشخص</button>
                 <button class="chip" data-type="bullet" role="option"><i></i>بولت</button>
                 <button class="chip" data-type="dome" role="option"><i></i>دام</button>
                 <button class="chip" data-type="ptz" role="option"><i></i>چرخشی / PTZ</button>
@@ -979,7 +1036,7 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
                 <button class="chip" data-type="other" role="option"><i></i>سایر</button>
               </div>
             </div>
-            <div class="err-msg" id="typeErr">لطفاً یک نوع دوربین انتخاب کنید.</div>
+            <div class="field-hint" id="typeErr">نوع دوربین اختیاری است؛ اگر انتخاب نکنید، رکورد با برچسب «نامشخص» ثبت می‌شود و بعداً قابل ویرایش است.</div>
           </div>
           <!-- ۰۴ زاویه دید -->
           <div class="fsec">
@@ -1113,7 +1170,7 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
           <div class="healthbar" aria-hidden="true"><i id="healthBar"></i></div>
           <div class="kv" style="margin-top:6px"><span>آخرین خروجی (JSON / CSV)</span><b id="statExport">هرگز</b></div>
           <div class="kv"><span>ذخیره‌سازی خودکار</span><b style="color:var(--cyan)">فعال</b></div>
-          <div class="kv"><span>نسخهٔ برنامه</span><b>۰٫۹</b></div>
+          <div class="kv"><span>نسخهٔ برنامه</span><b>۰٫۹٫۱</b></div>
           <div class="kv"><span>اتصال Supabase</span><b id="statSb">—</b></div>
           <div class="kv"><span>نام برنامه</span><b>دیدبان</b></div>
           <div class="kv"><span>حالت نمایش</span>
@@ -1363,67 +1420,114 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
       <div class="scroller">
         <div class="view-head">
           <div>
-            <span class="micro">۰۵ — حساب و گفتگو</span>
+            <span class="micro">۰۵ — حساب کاربری</span>
             <h2>حساب</h2>
           </div>
           <span class="cnt mono" id="acctState">—</span>
-          <button class="bell" id="btnBell" type="button" aria-label="اعلان‌ها" title="اعلان‌ها">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
-            <i class="bell-badge mono hidden" id="bellCount">۰</i>
-          </button>
-        </div>
-        <div class="panel hidden" id="acctNotif">
-          <div class="panel-h">
-            <span class="num mono">N</span><h3>اعلان‌ها</h3>
-            <button class="btn-ghost small" id="btnNotifAll" type="button" style="margin-inline-start:auto">خوانده‌شدن همه</button>
-          </div>
-          <div id="notifList"><div class="chat-empty">اعلانی وجود ندارد.</div></div>
         </div>
 
-        <!-- حالت مهمان -->
-        <div class="panel" id="acctGuest">
-          <div class="panel-h"><span class="num mono">A</span><h3>حالت مهمان</h3></div>
-          <div class="quota">
-            <span>سهمیهٔ ثبت دوربین</span>
-            <b id="guestQuota">۰ / ۴</b>
-            <span class="qbar"><i id="guestQuotaBar"></i></span>
-          </div>
-          <p class="note" style="margin-top:0">در حالت مهمان فقط مشاهدهٔ نقشه و فهرست، ثبت حداکثر ۴ دوربین ساده و <b>خروجی پشتیبان</b> ممکن است. برای گفتگو با کاربران، ادغام فایل‌های مشترک و حذف/ویرایش، وارد حساب شوید.</p>
-          <button class="btn-primary" id="btnOpenAuth" style="width:100%">ورود / ساخت حساب با ایمیل</button>
-          <div class="shared-limits" id="acctGuestNote">ورود با ایمیل و کد تأیید از طریق Supabase انجام می‌شود؛ تا زمان تنظیم کلیدها، جریان محلی (mock) فعال می‌ماند.</div>
-        </div>
-
-        <!-- حالت واردشده -->
-        <div id="acctUser" class="hidden">
-          <div class="profile-card">
+        <div class="acct-wrap">
+          <!-- کارت خلاصهٔ حساب (مشترک برای مهمان و کاربر) -->
+          <div class="profile-card pcard">
+            <span class="pc-rail" aria-hidden="true"></span>
             <div class="pc-top">
-              <span class="pc-av" id="pcAvatar">—</span>
-              <div style="min-width:0;flex:1">
-                <h3 id="pcName">—</h3>
-                <span class="pc-sub" id="pcEmail">—</span>
-              </div>
-              <button class="btn-ghost small" id="btnLogout2">خروج</button>
+              <span class="pc-av" id="pcAvatar">م</span>
+              <span class="pcard-id">
+                <h3 id="pcName">حالت مهمان</h3>
+                <span class="pc-sub" id="pcEmail">ورود نکرده‌اید</span>
+              </span>
+              <span class="pcard-acts">
+                <button class="bell" id="btnBell" type="button" aria-label="اعلان‌ها" title="اعلان‌ها" aria-expanded="false">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>
+                  <i class="bell-badge mono hidden" id="bellCount">۰</i>
+                </button>
+                <button class="bell" id="btnRefreshAcct" type="button" aria-label="به‌روزرسانی داده‌ها" title="به‌روزرسانی">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 11a8.5 8.5 0 1 0-.8 4.6"/><path d="M20.5 4.5V11H14"/></svg>
+                </button>
+              </span>
             </div>
-            <div class="kv"><span>تعداد دوربین‌های من</span><b class="mono" id="pcCount">۰</b></div>
-            <div class="kv"><span>وضعیت اتصال</span><b id="pcConn">—</b></div>
-            <div class="kv"><span>شناسهٔ کاربری</span><b class="mono" id="pcId" style="direction:ltr">—</b></div>
+            <div class="pstats">
+              <div class="pstat"><b class="mono" id="pcCount">۰</b><span>دوربین‌های ثبتی</span></div>
+              <div class="pstat"><b id="pcConn">—</b><span>اتصال</span></div>
+              <div class="pstat"><b class="mono" id="pcId" style="direction:ltr">—</b><span>شناسهٔ کاربری</span></div>
+            </div>
           </div>
 
-          <div class="acct-tabs" role="tablist" aria-label="بخش‌های حساب">
-            <button type="button" class="auth-tab on" data-acct="profile" role="tab" aria-selected="true">ویرایش اطلاعات</button>
-            <button type="button" class="auth-tab" data-acct="chat" role="tab" aria-selected="false">گفتگوها (چت)</button>
+          <!-- کارت اعلان‌ها و مجوزها -->
+          <div class="acard hidden" id="acctNotif">
+            <div class="pc-top" style="padding:13px 14px">
+              <span class="anum">N</span>
+              <span class="pcard-id">
+                <span class="atitle">اعلان‌ها</span>
+                <span class="asub" id="notifSub">اعلانی وجود ندارد</span>
+              </span>
+              <span class="pcard-acts">
+                <button class="btn-ghost small" id="btnNotifAll" type="button">خوانده‌شدن همه</button>
+              </span>
+            </div>
+            <div class="acard-body" style="padding-top:0">
+              <div class="switch-row" style="margin-bottom:11px">
+                <span class="sr-txt">
+                  <b>اعلان مرورگر</b>
+                  <small id="notifPermHint">برای دریافت اعلان پیام‌های تازه، مجوز اعلان را فعال کنید.</small>
+                </span>
+                <button class="btn-ghost small" id="btnNotifPerm" type="button">فعال‌سازی</button>
+              </div>
+              <div class="notif-scroll" id="notifList"><div class="chat-empty">اعلانی وجود ندارد.</div></div>
+            </div>
           </div>
 
-          <div class="panel" id="acctProfile">
-            <div class="panel-h"><span class="num mono">A</span><h3>پروفایل</h3></div>
-            <label class="auth-field"><span class="micro">نام کاربری (یکتا)</span>
-              <input id="pfUsername" dir="ltr" placeholder="ali_kashan" maxlength="32" autocomplete="username"></label>
-            <label class="auth-field"><span class="micro">نام نمایشی</span>
-              <input id="pfDisplay" placeholder="علی — بافت قدیم" maxlength="48"></label>
-            <button class="btn-cyan" id="btnSaveProfile" type="button">ذخیرهٔ اطلاعات</button>
-            <div class="shared-limits">نام کاربری فقط یک‌بار و پس از نخستین ورود قابل تنظیم است؛ با همین نام، کاربران شما را در گفتگو پیدا می‌کنند.</div>
+          <!-- حالت مهمان -->
+          <div class="acard" id="acctGuest">
+            <div class="acard-body">
+              <div class="quota">
+                <span>سهمیهٔ ثبت دوربین</span>
+                <b id="guestQuota">۰ / ۴</b>
+                <span class="qbar"><i id="guestQuotaBar"></i></span>
+              </div>
+              <p class="note" style="margin:0 0 12px">در حالت مهمان فقط مشاهدهٔ نقشه و فهرست، ثبت حداکثر ۴ دوربین ساده و <b>خروجی پشتیبان</b> ممکن است. برای گفتگو با کاربران، ادغام فایل‌های مشترک و حذف/ویرایش، وارد حساب شوید.</p>
+              <button class="btn-primary" id="btnOpenAuth" style="width:100%">ورود / ساخت حساب با ایمیل</button>
+              <div class="shared-limits" id="acctGuestNote">ورود با ایمیل و کد تأیید ۶ رقمی از طریق Supabase انجام می‌شود.</div>
+            </div>
+          </div>
 
-            <div class="panel-h" style="margin-top:16px"><span class="num mono">B</span><h3>تغییر گذرواژه</h3></div>
+          <!-- حالت واردشده -->
+          <div id="acctUser" class="hidden">
+            <div class="acct-tabs" role="tablist" aria-label="بخش‌های حساب">
+              <button type="button" class="auth-tab on" data-acct="profile" role="tab" aria-selected="true">ویرایش اطلاعات</button>
+              <button type="button" class="auth-tab" data-acct="chat" role="tab" aria-selected="false">گفتگوها (چت)</button>
+            </div>
+
+            <div id="acctProfile">
+              <details class="acard" open id="secInfo">
+                <summary>
+                  <span class="anum">A</span>
+                  <span>
+                    <span class="atitle">اطلاعات پروفایل</span>
+                    <span class="asub">نام کاربری یکتا و نام نمایشی</span>
+                  </span>
+                  <svg class="achev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </summary>
+                <div class="acard-body">
+                  <label class="auth-field"><span class="micro">نام کاربری (یکتا)</span>
+                    <input id="pfUsername" dir="ltr" placeholder="ali_kashan" maxlength="32" autocomplete="username"></label>
+                  <label class="auth-field"><span class="micro">نام نمایشی</span>
+                    <input id="pfDisplay" placeholder="علی — منطقهٔ بافت قدیم" maxlength="48"></label>
+                  <button class="btn-cyan" id="btnSaveProfile" type="button" style="width:100%">ذخیرهٔ اطلاعات</button>
+                  <div class="shared-limits" style="margin-top:9px">با همین نام کاربری، کاربران دیگر شما را در گفتگو پیدا می‌کنند.</div>
+                </div>
+              </details>
+
+              <details class="acard" id="secPw">
+                <summary>
+                  <span class="anum">B</span>
+                  <span>
+                    <span class="atitle">امنیت و گذرواژه</span>
+                    <span class="asub">تغییر گذرواژه با تأیید دوباره</span>
+                  </span>
+                  <svg class="achev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </summary>
+                <div class="acard-body">
             <div class="auth-field"><span class="micro">گذرواژهٔ فعلی</span>
               <span class="pw-wrap">
                 <input id="pwCurrent" type="password" autocomplete="current-password" placeholder="گذرواژهٔ فعلی" dir="ltr">
@@ -1448,13 +1552,11 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
                 </button>
               </span>
             </div>
-            <button class="btn-ghost" id="btnChangePw" type="button" style="width:100%">تغییر گذرواژه</button>
-            <div class="shared-limits" id="pwHint">در حالت محلی، گذرواژه فقط در همین مرورگر عوض می‌شود؛ با تنظیم Supabase از <b>auth.updateUser</b> استفاده می‌شود.</div>
-
-            <div class="panel-h" style="margin-top:16px"><span class="num mono">C</span><h3>اعلان‌های سیستم</h3></div>
-            <button class="btn-ghost" id="btnNotifPerm" type="button" style="width:100%">فعال‌سازی اعلان‌های مرورگر</button>
-            <div class="shared-limits" id="notifPermHint">برای دریافت اعلان پیام‌های تازه در پس‌زمینه، مجوز اعلان را از دکمهٔ بالا بدهید.</div>
-          </div>
+                  <button class="btn-ghost" id="btnChangePw" type="button" style="width:100%">تغییر گذرواژه</button>
+                  <div class="shared-limits" id="pwHint" style="margin-top:9px">در حالت محلی، گذرواژه فقط در همین مرورگر عوض می‌شود؛ با Supabase از <b>auth.updateUser</b> استفاده می‌شود.</div>
+                </div>
+              </details>
+            </div>
 
           <div class="panel hidden" id="acctChat">
             <div class="panel-h"><span class="num mono">B</span><h3>گفتگوها (چت)</h3></div>
@@ -1483,8 +1585,15 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
               </div>
             </div>
           </div>
-        </div>
-      </div>
+
+            <!-- کارت آخرین: اقدامات حساب — جدا و آرام -->
+            <div class="acct-actions">
+              <button class="btn-ghost warn-ghost" id="btnLogout2" type="button">خروج از حساب</button>
+              <button class="btn-ghost" id="btnExportFromAcct" type="button">خروجی JSON پشتیبان</button>
+            </div>
+        </div><!-- /acctUser -->
+        </div><!-- /acct-wrap -->
+      </div><!-- /scroller -->
     </section>
   </main>
   <!-- ══ تب‌ها ══ -->
@@ -1629,14 +1738,26 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
    revoke all on function public.create_group_room(text, text[]) from public;
    grant execute on function public.create_group_room(text, text[]) to authenticated;
    ════════════════════════════════════════════════════════════════ */
+/* پروژهٔ واقعی دیدبان — در Supabase Dashboard: Settings ← API
+   • Public URL  → مقدار زیر
+   • Api key / publishable key (sb_publishable_...) یا anon JWT → در SUPABASE_ANON_KEY بگذارید.
+     تا وقتی مقدار شامل «YOUR_» باشد، hasSupabaseConfig() نادرست می‌شود و برنامه آگاهانه
+     به حالت محلی (mock) می‌رود؛ با گذاشتن کلید واقعی، ورود OTP و گفتگو فعال می‌شود. */
 const SUPABASE_URL = "https://pkbjmqagzvkdfkzfacow.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_hMsdK0KiXoGJiVeyX0PmKg_pKtlazRs";
+const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY"; // مثلاً sb_publishable_XXXXXXXXXXXXXXXXXXXXXX
 let sb = null;
+/* تنها همان چیزی که باید درست باشد: کتابخانه، رشته‌های غیرخالی، پروتکل http(s)،
+   طول کلید و باقی‌نماندن placeholder «YOUR_». هیچ دامنه/پیشوند کلیدی به‌صورت
+   سفارشی رد نمی‌شود تا پروژهٔ واقعی Supabase حتماً شناسایی شود. */
 function hasSupabaseConfig(){
-  return !!(window.supabase && typeof window.supabase.createClient === "function" &&
-    typeof SUPABASE_URL === "string" && typeof SUPABASE_ANON_KEY === "string" &&
-    /^https?:\/\//.test(SUPABASE_URL) && SUPABASE_ANON_KEY.length > 20 &&
-    SUPABASE_URL.indexOf("YOUR_") === -1 && SUPABASE_ANON_KEY.indexOf("YOUR_") === -1);
+  if(!window.supabase || typeof window.supabase.createClient !== "function") return false;
+  if(typeof SUPABASE_URL !== "string" || typeof SUPABASE_ANON_KEY !== "string") return false;
+  const url = SUPABASE_URL.trim(), key = SUPABASE_ANON_KEY.trim();
+  if(!url || !key) return false;
+  if(!/^https?:\/\//i.test(url)) return false;
+  if(key.length <= 20) return false;
+  if(url.indexOf("YOUR_") !== -1 || key.indexOf("YOUR_") !== -1) return false;
+  return true;
 }
 function initSupabase(){
   if(!hasSupabaseConfig()) return null;
@@ -1676,6 +1797,9 @@ const TYPES = {
   other:{label:"سایر", color:"#9B3A52"}
 };
 const TYPE_KEYS = Object.keys(TYPES);
+/* نوع اختیاری است؛ مقدار خالی یعنی «نامشخص» با برچسب و رنگ خنثی */
+const TYPE_NONE = { key:"", label:"نامشخص", color:"#8A8478" };
+const typeInfo = t => TYPES[t] || TYPE_NONE;
 /* هشت جهت اصلی و فرعی — کلیدها با نیم‌فاصلهٔ استاندارد (ZWNJ)؛ جستجو با حذف ZWNJ انجام می‌شود */
 const FOV_BEARING = {
   "شمال":0, "شمال\u200cشرق":45, "شرق":90, "جنوب\u200cشرق":135,
@@ -1709,7 +1833,7 @@ function norm(c){
     id: String(c.id || uid()),
     code: typeof c.code === "string" ? c.code.trim() : "",
     title: String(c.title || "بدون عنوان").slice(0,120),
-    type: TYPE_KEYS.includes(c.type) ? c.type : "other",
+    type: TYPE_KEYS.includes(c.type) ? c.type : "",   // "" = انتخاب نشده / نامشخص
     fov: c.fov ? String(c.fov).slice(0,20) : "",
     address: c.address ? String(c.address).slice(0,200) : "",   // نشانی متنی — رکوردهای قدیمی بدون آن هم سالم می‌مانند
     lat: parseFloat(c.lat), lng: parseFloat(c.lng),
@@ -2189,7 +2313,7 @@ function fovLayer(lat, lng, fov, color){
 function renderFov(){
   fovGroup.clearLayers(); fovMap.clear();
   cameras.forEach(c => {
-    const l = fovLayer(c.lat, c.lng, c.fov, (TYPES[c.type] || TYPES.other).color);
+    const l = fovLayer(c.lat, c.lng, c.fov, typeInfo(c.type).color);
     if(l){ fovGroup.addLayer(l); fovMap.set(c.id, l); }
   });
 }
@@ -2255,7 +2379,7 @@ function pinIcon(color, isDraft){
 }
 function popupHTML(c){
   const draftPin = c.id === "__draft";
-  const t = TYPES[c.type] || TYPES.other;
+  const t = typeInfo(c.type);
   const g = `https://www.google.com/maps?q=${c.lat},${c.lng}`;
   return `<div dir="rtl">
     <div class="pop-t">${esc(c.title)}</div>
@@ -2282,7 +2406,7 @@ function renderMarkers(){
   markers.forEach(m => map.removeLayer(m));
   markers.clear();
   cameras.forEach(c => {
-    const t = TYPES[c.type] || TYPES.other;
+    const t = typeInfo(c.type);
     const m = L.marker([c.lat, c.lng], { draggable:true, icon:pinIcon(t.color), title:c.code }).addTo(map);
     m.bindPopup(() => popupHTML(c));
     m.on("drag", e => {                         // محدوده دید همراه مارکر می‌آید
@@ -2585,7 +2709,7 @@ function syncDDLabels(){
   if(tv){
     const t = selType ? TYPES[selType] : null;
     tv.innerHTML = t ? `<i class="swatch" style="background:${t.color}"></i><span class="t">${esc(t.label)}</span>`
-                     : `<i class="swatch"></i><span class="t">انتخاب نوع دوربین</span>`;
+                     : `<i class="swatch" style="background:${TYPE_NONE.color}"></i><span class="t">انتخاب نشده / نامشخص</span>`;
   }
   const fv = $("#fovDDVal");
   if(fv) fv.innerHTML = `<span class="t">${selFov ? esc(selFov) : "بدون زاویه دید (اختیاری)"}</span>`;
@@ -2649,7 +2773,7 @@ $("#btnSubmit").addEventListener("click", () => {
     return;
   }
   $("#coordErr").classList.remove("show");
-  if(!selType){ $("#typeErr").classList.add("show"); const dd = $("#typeDD"); if(dd){ dd.scrollIntoView({behavior:"smooth", block:"center"}); openDD(dd); } return; }
+  // نوع دوربین اختیاری است؛ انتخاب‌نشده با برچسب خنثی «نامشخص» ثبت می‌شود و جلوی ثبت را نمی‌گیرد
   stopWatch();
   const title = $("#inTitle").value.trim() || "بدون عنوان";
   const address = $("#inAddr").value.trim().slice(0, 200);
@@ -2698,14 +2822,14 @@ function fmtDate(ts){
 }
 function textMatch(c){
   if(!fText) return true;
-  const hay = normText([c.title, c.fov, c.code, c.address || "", (TYPES[c.type] || TYPES.other).label,
+  const hay = normText([c.title, c.fov, c.code, c.address || "", typeInfo(c.type).label,
     coordStr(c.lat, c.lng), (+c.lat).toFixed(6), (+c.lng).toFixed(6)].join(" | "));
   return fText.split(" ").every(w => hay.includes(w));
 }
-const typeMatch = c => fType === "all" || c.type === fType;
+const typeMatch = c => fType === "all" || (fType === "none" ? !TYPES[c.type] : c.type === fType);
 function buildFilterChips(){
   const box = $("#fChips");
-  const items = [["all","همه"]].concat(TYPE_KEYS.map(k => [k, TYPES[k].label]));
+  const items = [["all","همه"]].concat(TYPE_KEYS.map(k => [k, TYPES[k].label])).concat([["none","نامشخص"]]);
   box.innerHTML = items.map(([k,l]) =>
     `<button type="button" class="fchip${k === "all" ? " on" : ""}" data-ftype="${k}" aria-pressed="${k === "all"}">${esc(l)}<span class="n mono">۰</span></button>`).join("");
 }
@@ -2713,7 +2837,7 @@ function updateFilterChips(){
   const pool = cameras.filter(c => textMatch(c) && flagMatch(c));   // شمارنده‌ها بر اساس متن جستجو و فیلتر کیفیت
   $$("#fChips .fchip").forEach(ch => {
     const k = ch.dataset.ftype;
-    const n = k === "all" ? pool.length : pool.filter(c => c.type === k).length;
+    const n = k === "all" ? pool.length : k === "none" ? pool.filter(c => !TYPES[c.type]).length : pool.filter(c => c.type === k).length;
     ch.querySelector(".n").textContent = fa(n);
     ch.classList.toggle("on", k === fType);
     ch.classList.toggle("zero", n === 0);
@@ -2763,7 +2887,7 @@ function renderList(){
     return;
   }
   box.innerHTML = items.map(c => {
-    const t = TYPES[c.type] || TYPES.other;
+    const t = typeInfo(c.type);
     const times = "ثبت: " + esc(fmtDate(c.at)) + (c.updatedAt ? " · آخرین ویرایش: " + esc(fmtDate(c.updatedAt)) : "");
     return `<article class="slip" data-id="${esc(c.id)}">
       <div class="slip-top">
@@ -2894,7 +3018,7 @@ $("#listBody").addEventListener("click", async e => {
   else if(act === "copy") copy(coordStr(c.lat, c.lng));
   else if(act === "copyaddr"){ if(c.address) copy(c.address); else toast("این رکورد نشانی ندارد."); }
   else if(act === "del"){
-    const t = TYPES[c.type] || TYPES.other;
+    const t = typeInfo(c.type);
     const ok = await askModal({
       icon:"trash", tone:"danger", title:"حذف دوربین",
       message:`دوربین «${c.title}» برای همیشه حذف شود؟ این عمل قابل بازگشت نیست.`,
@@ -2922,7 +3046,7 @@ const stamp = () => new Date().toISOString().slice(0,10);
 $("#btnExportJson").addEventListener("click", () => {
   if(!cameras.length){ toast("داده‌ای برای خروجی گرفتن وجود ندارد."); return; }
   download(`cctv-backup-${stamp()}.json`, "application/json;charset=utf-8",
-    JSON.stringify({ app:"دیدبان", version:9, appVersion:"0.9", home:{ city:HOME_NAME, lat:HOME.lat, lng:HOME.lng }, exported:new Date().toISOString(), cameras }, null, 2));
+    JSON.stringify({ app:"دیدبان", version:10, appVersion:"0.9.1", home:{ city:HOME_NAME, lat:HOME.lat, lng:HOME.lng }, exported:new Date().toISOString(), cameras }, null, 2));
   try{ localStorage.setItem("cctv_last_export_v1", String(Date.now())); }catch(e){}
   toast("فایل JSON ذخیره شد.");
 });
@@ -2931,7 +3055,7 @@ $("#btnExportCsv").addEventListener("click", () => {
   // پیشوند ' جلوی فرمول‌نویسی در اکسل (= + - @) را می‌گیرد
   const q = v => { let s = String(v); if(/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
   const head = ["code","عنوان","آدرس متنی","cameraType","نوع دوربین","زاویه دید","عرض جغرافیایی","طول جغرافیایی","تاریخ ثبت","آخرین ویرایش"];
-  const rows = cameras.map(c => [q(c.code || ""), q(c.title), q(c.address || ""), q(c.type), q((TYPES[c.type]||TYPES.other).label), q(c.fov || ""),
+  const rows = cameras.map(c => [q(c.code || ""), q(c.title), q(c.address || ""), q(c.type || "none"), q(typeInfo(c.type).label), q(c.fov || ""),
     (+c.lat).toFixed(6), (+c.lng).toFixed(6), q(fmtDate(c.at)), q(c.updatedAt ? fmtDate(c.updatedAt) : "")].join(","));
   download(`cctv-${stamp()}.csv`, "text/csv;charset=utf-8", "\uFEFF" + head.map(q).join(",") + "\r\n" + rows.join("\r\n"));
   try{ localStorage.setItem("cctv_last_export_v1", String(Date.now())); }catch(e){}
@@ -3088,7 +3212,7 @@ function shPreview7(it){
   if(!cams.length){ toast("این فایل دوربین معتبری ندارد."); return; }
   shPreview = L.layerGroup().addTo(map);
   cams.forEach(c => {
-    const t = TYPES[c.type] || TYPES.other;
+    const t = typeInfo(c.type);
     L.marker([c.lat, c.lng], { icon:pinIcon(t.color), title:c.code || "" }).addTo(shPreview)
       .bindPopup(() => popupHTML(c));
   });
@@ -3169,7 +3293,7 @@ function renderStats(){
   badge.textContent = fa(cameras.length);
   badge.classList.toggle("hidden", cameras.length === 0);
   $("#statCount").textContent = fa(cameras.length);
-  const used = [...new Set(cameras.map(c => (TYPES[c.type]||TYPES.other).label))];
+  const used = [...new Set(cameras.map(c => typeInfo(c.type).label))];
   $("#statTypes").textContent = used.length ? used.join("، ") : "—";
   $("#statLast").textContent = cameras.length ? fmtDate(Math.max(...cameras.map(c => c.at))) : "—";
   let kb = 0;
@@ -3425,7 +3549,16 @@ let session = null;                        // {mode:"user"|"guest", name, email}
 let authMode = "login";                    // login | register
 let authOtpOnly = false;                   // ورود با کد تأیید به‌جای گذرواژه
 let authForgot = false;                    // جریان دومرحله‌ای بازنشانی گذرواژه
+let authSignupVerify = false;              // ثبت‌نام با گذرواژه → تأیید کد ۶ رقمی (type:"signup")
+let authOtpSent = false;                   // آیا کد این مرحله پیش‌تر ارسال شده (جلوگیری از ارسال دوباره)
+let pendingAuthEmail = "";                 // ایمیلی که در انتظار تأیید کد ثبت‌نام است
 let pendingCode = null;
+/* انصراف/پاک‌سازی حالت تأیید ثبت‌نام — هر جا حالت عوض می‌شود صدا زده می‌شود */
+function resetSignupVerify(){
+  authSignupVerify = false; authOtpSent = false; pendingAuthEmail = "";
+  pendingCode = null;
+  const box = $("#authOtpBox"); if(box) box.classList.add("hidden");
+}
 function readJSON(key, def){ try{ const v = JSON.parse(localStorage.getItem(key)); return v == null ? def : v; }catch(e){ return def; } }
 function writeJSON(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){} }
 function readSession(){ try{ const s = JSON.parse(localStorage.getItem(AUTH_KEY)); return (s && s.mode) ? s : null; }catch(e){ return null; } }
@@ -3442,6 +3575,7 @@ function hideGate(){
   appEl.removeAttribute("aria-hidden"); try{ appEl.inert = false; }catch(e){}
 }
 function setAuthMode(m){
+  if(m !== authMode) resetSignupVerify();   // رفتن به سربرگ دیگر = انصراف از حالت تأیید
   authMode = m;
   $$(".auth-tab").forEach(t => {
     const on = !authForgot && t.dataset.auth === m;
@@ -3572,17 +3706,25 @@ $$(".auth-tab").forEach(t => t.addEventListener("click", () => setAuthMode(t.dat
 $("#authSubmit").addEventListener("click", doAuthSubmit);
 $("#authPass").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); doAuthSubmit(); } });
 $("#authCode").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); doAuthSubmit(); } });
+/* تغییر ایمیل در حالت تأیید = انصراف از آن مرحله (کد به ایمیل دیگر معتبر نیست) */
+$("#authEmail").addEventListener("input", () => {
+  if(!authSignupVerify) return;
+  resetSignupVerify();
+  const b = $("#btnSendOtp");
+  if(b){ clearInterval(otpTimer); otpLeft = 0; b.disabled = false; b.classList.remove("cool"); b.textContent = "دریافت کد تأیید"; }
+  toast("ایمیل عوض شد؛ برای کد تازه دوباره «ساخت حساب» را بزنید.");
+});
 $("#btnOtpMode").addEventListener("click", () => {
   if(authForgot){ authForgot = false; setAuthMode(authMode); return; }
   authOtpOnly = !authOtpOnly;
-  pendingCode = null;
+  resetSignupVerify();
   $("#authOtpBox").classList.add("hidden");
   setAuthMode(authMode);
   toast(authOtpOnly ? "حالت ورود با کد تأیید ایمیل" : "حالت ورود با گذرواژه");
 });
 $("#btnForgot").addEventListener("click", () => {
   authForgot = !authForgot;
-  if(authForgot){ authOtpOnly = false; pendingCode = null; $("#authOtpBox").classList.add("hidden"); toast("ایمیل و کد تأیید را وارد کنید تا گذرواژهٔ تازه بسازید."); }
+  if(authForgot){ authOtpOnly = false; resetSignupVerify(); toast("ایمیل و کد تأیید را وارد کنید تا گذرواژهٔ تازه بسازید."); }
   setAuthMode(authMode);
   const f = $("#authEmail"); if(authForgot && f) f.focus({ preventScroll:true });
 });
@@ -3613,6 +3755,8 @@ function otpCooldown(sec){
 }
 function faErr(m){
   const s = String(m || "");
+  if(/OTP should be exactly 6 digits|invalid otp|TokenExpired|invalid or expired/i.test(s)) return "کد تأیید نامعتبر یا منقضی شده است؛ دوباره کد بگیرید.";
+  if(/same address recently|For security/i.test(s)) return "همین ایمیل چند لحظه پیش کد گرفت؛ کمی صبر کنید.";
   if(/already registered|already been registered/i.test(s)) return "این ایمیل قبلاً ثبت شده است؛ وارد شوید.";
   if(/invalid login credentials/i.test(s)) return "ایمیل یا گذرواژه نادرست است.";
   if(/Email not confirmed/i.test(s)) return "ایمیل هنوز تأیید نشده؛ کد تأیید را وارد کنید.";
@@ -3620,9 +3764,56 @@ function faErr(m){
   if(/Password should be at least/i.test(s)) return "گذرواژه باید دست‌کم ۶ نویسه باشد.";
   return s || "خطای ناشناخته.";
 }
+/* ── کد یکبارمصرف ۶ رقمی (بدون لینک تأیید) ──
+   الگوهای ایمیل Supabase روی {{ .Token }} تنظیم شده‌اند، بنابراین همه‌چیز با
+   verifyOtp و توکن ۶ رقمی پیش می‌رود؛ هیچ emailRedirectTo فرستاده نمی‌شود. */
+const cleanMail = s => String(s || "").trim().toLowerCase().replace(/\s+/g, "");
+const cleanOtp = s => String(s || "").replace(/\D/g, "").slice(0, 6);
+async function sendEmailOtp(email){
+  const cleanEmail = cleanMail(email);
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) return { error:{ message:"invalid email" } };
+  try{
+    const { error } = await sb.auth.signInWithOtp({
+      email: cleanEmail,
+      options:{ shouldCreateUser: true }              // بدون emailRedirectTo → فقط کد ۶ رقمی
+    });
+    return { error };
+  }catch(e){ return { error:{ message: (e && e.message) || "network" } }; }
+}
+async function verifyEmailOtp(email, token, type){
+  const cleanEmail = cleanMail(email), cleanToken = cleanOtp(token);
+  if(cleanToken.length !== 6) return { error:{ message:"OTP should be exactly 6 digits" } };
+  try{
+    const r = await sb.auth.verifyOtp({ email: cleanEmail, token: cleanToken, type: type || "email" });
+    if(r.error) return r;
+    if(r.data && r.data.session) return r;            // نشستی دریافت نشد → خطا تلقی می‌شود
+    return { error:{ message:"no session returned" } };
+  }catch(e){ return { error:{ message: (e && e.message) || "network" } }; }
+}
+/* اعمال فوری نشست و به‌روزرسانی UI */
+async function applyAuthSession(data, email, unameHint){
+  const user = data && data.user ? data.user : null;
+  const uid2 = user && user.id ? String(user.id) : "";
+  const hasToken = !!(data && data.session && data.session.access_token);
+  const meta = (user && user.user_metadata) || {};
+  const uname = meta.username || unameHint || (cleanMail(email).split("@")[0] || "کاربر");
+  /* ensureProfile فقط با شناسهٔ معتبر و نشست دارای توکن؛ خطایش ورود را نمی‌شکند */
+  if(uid2 && hasToken){
+    try{ await ensureProfile(uid2, uname); }
+    catch(e){ /* پروفایل نخواند — کاربر وارد شده و بعداً می‌تواند ویرایش کند */ }
+  }
+  startSession({ mode:"user", name: meta.display_name || uname, email: cleanMail(email) || (user && user.email) || "",
+                 sbId: uid2 || null, username: session && session.username ? session.username : uname });
+  authErr(""); resetSignupVerify();
+  ["authPass","authPass2","authCode"].forEach(i => { const el = document.getElementById(i); if(el) el.value = ""; });
+  renderAccount();
+  toast("ورود موفق — خوش آمدید " + (session && session.name ? session.name : "") + "!");
+  return true;
+}
 async function sendOtp(){
   const b = $("#btnSendOtp");
-  const email = $("#authEmail").value.trim() || $("#authUser").value.trim();
+  /* در حالت تأیید ثبت‌نام، کد باید به همان ایمیلِ pendingAuthEmail برود */
+  const email = pendingAuthEmail || $("#authEmail").value.trim() || $("#authUser").value.trim();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ authErr("برای دریافت کد، ایمیل معتبر وارد کنید."); return; }
   authErr("");
   if(!hasSupabaseConfig() || !sb){                 // بدون بک‌اند → جریان محلی/آزمایشی
@@ -3631,13 +3822,14 @@ async function sendOtp(){
     return;
   }
   b.classList.add("busy"); b.textContent = "در حال ارسال…";
-  const { error } = await sb.auth.signInWithOtp({ email, options:{ shouldCreateUser: authMode === "register" } });
-  b.classList.remove("busy");
+  const { error } = await sendEmailOtp(email);
+  b.classList.remove("busy"); b.textContent = "دریافت کد تأیید";
   if(error){ authErr(faErr(error.message)); return; }
-  pendingCode = null;
+  pendingCode = "SENT";
+  if(authSignupVerify){ authOtpSent = true; if(!pendingAuthEmail) pendingAuthEmail = cleanMail(email); }
   $("#authOtpBox").classList.add("hidden");
   otpCooldown(60);
-  toast("کد تأیید به «" + email + "» ارسال شد.");
+  toast("کد ۶ رقمی به «" + cleanMail(email) + "» ارسال شد.");
 }
 $("#btnSendOtp").addEventListener("click", sendOtp);
 /* ── ورود/ثبت‌نام با Supabase Auth ──────────────────── */
@@ -3692,38 +3884,64 @@ async function doAuthSubmitSB(){
       if(!user) return authErr("نام کاربری را وارد کنید.");
       if(!isMail(email)) return authErr("ایمیل معتبر وارد کنید (مثلاً ali@example.com).");
       if(pass.length < 6) return authErr("گذرواژه باید دست‌کم ۶ نویسه باشد.");
-      const { data, error } = await sb.auth.signUp({ email, password:pass,
+
+      /* الف) اگر در حالت تأیید هستیم و کد وارد شده، همین‌جا تأیید کن (دکمهٔ اصلی دوباره signUp نمی‌کند) */
+      if(authSignupVerify){
+        const target = pendingAuthEmail || cleanMail(email);
+        if(cleanOtp(code).length !== 6) return authErr("کد ۶ رقمی ارسال‌شده را وارد کنید؛ برای کد تازه دکمهٔ «دریافت کد تأیید» را بزنید.");
+        const v = await verifyEmailOtp(target, code, "signup");
+        if(v.error) return authErr(faErr(v.error.message));
+        return applyAuthSession(v.data, target, user);
+      }
+
+      /* ب) ثبت‌نام با گذرواژه */
+      const { data, error } = await sb.auth.signUp({ email: cleanMail(email), password:pass,
         options:{ data:{ username:user, display_name:user } } });
       if(error) return authErr(faErr(error.message));
+
       if(data && data.session && data.user){
+        // تأیید ایمیل لازم نبود → ورود کامل و پاک‌سازی حالت تأیید
+        resetSignupVerify();
         await saveProfile(data.user.id, user, user);
-        return startSession({ mode:"user", name:user, email, sbId:data.user.id, username:user });
+        return applyAuthSession(data, email, user);
       }
-      authOtpOnly = true; setAuthMode("login");
-      authErr("ایمیل تأیید ارسال شد؛ کد ۶ رقمی را وارد کنید.");
-      $("#btnSendOtp").click();
-      return;
+
+      /* پ) data.session === null → تأیید ایمیل لازم است: یک‌بار کد بفرست و در حالت تأیید بمان */
+      pendingAuthEmail = cleanMail(email);
+      authSignupVerify = true;
+      if(!authOtpSent){
+        authOtpSent = true;
+        const s = await sendEmailOtp(pendingAuthEmail);
+        if(s.error){ resetSignupVerify(); return authErr(faErr(s.error.message)); }
+        pendingCode = "SENT";
+        otpCooldown(60);
+      }
+      const fc = $("#authCode"); if(fc){ fc.focus({ preventScroll:true }); }
+      return authErr("حساب ساخته شد؛ کد ۶ رقمی ارسال شد. کد را وارد و دوباره «ساخت حساب» را بزنید.");
     }
     if(authOtpOnly){
       if(!isMail(email)) return authErr("ایمیل معتبر وارد کنید.");
-      if(!code) return authErr("کد تأیید ۶ رقمی را وارد کنید.");
-      const { data, error } = await sb.auth.verifyOtp({ email, token:code, type:"email" });
-      if(error) return authErr(faErr(error.message));
-      const id = data && data.user ? data.user.id : null;
-      const uname = (data && data.user && data.user.user_metadata && data.user.user_metadata.username) || email.split("@")[0];
-      if(id) await ensureProfile(id, uname);
-      return startSession({ mode:"user", name:uname, email, sbId:id, username:uname });
+      if(cleanOtp(code).length !== 6) return authErr("کد تأیید باید دقیقاً ۶ رقم باشد.");
+      const v = await verifyEmailOtp(email, code, "email");
+      if(v.error) return authErr(faErr(v.error.message));
+      return applyAuthSession(v.data, email, null);
     }
     if(!isMail(email) && !isMail(user)) return authErr("برای ورود با Supabase، ایمیل وارد کنید.");
     const mail = isMail(email) ? email : user;
     if(pass.length < 6) return authErr("گذرواژه باید دست‌کم ۶ نویسه باشد.");
-    const { data, error } = await sb.auth.signInWithPassword({ email:mail, password:pass });
-    if(error) return authErr(faErr(error.message));
-    const id = data && data.user ? data.user.id : null;
+    const { data, error } = await sb.auth.signInWithPassword({ email: cleanMail(mail), password:pass });
+    if(error){
+      if(/Email not confirmed/i.test(error.message)){        // ایمیل تأییدنشده → کد ۶ رقمی
+        authOtpOnly = true; setAuthMode("login");
+        const s = await sendEmailOtp(mail);
+        if(!s.error) otpCooldown(60);
+        return authErr("ایمیل شما هنوز تأیید نشده؛ کد ۶ رقمی ارسال شد — آن را وارد کنید.");
+      }
+      return authErr(faErr(error.message));
+    }
+    if(!(data && data.session)) return authErr("نشست دریافت نشد؛ لطفاً با کد ۶ رقمی وارد شوید.");
     const meta = data && data.user ? data.user.user_metadata : null;
-    const uname = (meta && meta.username) || mail.split("@")[0];
-    if(id) await ensureProfile(id, uname);
-    return startSession({ mode:"user", name:uname, email:mail, sbId:id, username:uname });
+    return applyAuthSession(data, mail, (meta && meta.username) || cleanMail(mail).split("@")[0]);
   } finally { btn.disabled = false; btn.textContent = old; }
 }
 async function ensureProfile(id, uname){
@@ -3755,8 +3973,10 @@ function wireSupabaseAuth(){
       session = { mode:"user", name: meta.display_name || uname, email: snap.user.email || "",
                   sbId: snap.user.id, username: uname };
       writeJSON(AUTH_KEY, session);
-      hideGate(); applyPermissions(); renderAccount();
+      pendingCode = null; authSignupVerify = false;
+      hideGate(); applyPermissions(); renderAccount(); renderStats();
     }
+    if(event === "TOKEN_REFRESHED" || event === "USER_UPDATED"){ renderAccount(); }
   });
 }
 function applySession(){
@@ -3780,23 +4000,38 @@ function renderAccount(){
   if(gn) gn.textContent = hasSupabaseConfig()
     ? "با ایمیل وارد شوید تا گفتگو با کاربران و ادغام فایل‌های مشترک فعال شود."
     : "Supabase تنظیم نشده؛ ورود و ثبت به‌صورت محلی (mock) انجام می‌شود و گفتگو در دسترس نیست.";
+  /* کارت خلاصه — در هر دو حالت پر می‌شود */
+  const name = signed ? (session.name || session.username || "کاربر") : "حالت مهمان";
+  const pn = $("#pcName"); if(pn) pn.textContent = name;
+  const pe = $("#pcEmail"); if(pe) pe.textContent = signed ? (session.email || "بدون ایمیل ثبت‌شده") : "ورود نکرده‌اید — دسترسی محدود";
+  const pa = $("#pcAvatar"); if(pa) pa.textContent = signed ? (String(name).trim().charAt(0) || "؟") : "م";
+  const pi = $("#pcId"); if(pi) pi.textContent = signed ? (session.sbId ? String(session.sbId).slice(0, 8) + "…" : "محلی") : "—";
+  const pc = $("#pcCount"); if(pc) pc.textContent = fa(cameras.length) + (g ? " / " + fa(GUEST_MAX) : "");
+  const cn = $("#pcConn");
+  if(cn){
+    const on = hasSupabaseConfig() && sb;
+    cn.textContent = on ? "متصل" : (hasSupabaseConfig() ? "در حال اتصال…" : "محلی");
+    cn.className = on ? "ok" : "";
+  }
+  const notif = $("#acctNotif");
+  if(notif && !session) notif.classList.add("hidden");   // با خروج، کارت اعلان جمع می‌شود
   if(signed){
-    const name = session.name || session.username || "کاربر";
-    const pn = $("#pcName"); if(pn) pn.textContent = name;
-    const pe = $("#pcEmail"); if(pe) pe.textContent = session.email || "—";
-    const pa = $("#pcAvatar"); if(pa) pa.textContent = String(name).trim().charAt(0) || "؟";
-    const pi = $("#pcId"); if(pi) pi.textContent = session.sbId || "محلی (بدون Supabase)";
-    const pc = $("#pcCount"); if(pc) pc.textContent = fa(cameras.length);
-    const cn = $("#pcConn"); if(cn){
-      cn.textContent = hasSupabaseConfig() ? (sb ? "متصل — Supabase" : "در حال اتصال…") : "محلی — بدون Supabase";
-      cn.style.color = hasSupabaseConfig() && sb ? "var(--cyan)" : "var(--ink2)";
-    }
     const pu = $("#pfUsername"), pd = $("#pfDisplay");
     if(pu && document.activeElement !== pu) pu.value = session.username || "";
     if(pd && document.activeElement !== pd) pd.value = session.name || "";
   }
 }
 $("#btnOpenAuth").addEventListener("click", () => { showGate(); });
+$("#btnRefreshAcct").addEventListener("click", () => {
+  const b = $("#btnRefreshAcct");
+  b.style.transform = "rotate(360deg)";
+  setTimeout(() => { b.style.transform = ""; }, 420);
+  renderStats(); renderAccount(); renderList(); renderMarkers();
+  if(chatReady()){ chatLoadRooms(); if(chatSel) chatLoadMsgs(); }
+  checkVersion();
+  toast("داده‌های همین نشست تازه شد.");
+});
+$("#btnExportFromAcct").addEventListener("click", () => { const b = $("#btnExportJson"); if(b) b.click(); });
 $("#btnLogout2").addEventListener("click", () => { const b = $("#btnLogout"); if(b) b.click(); });
 $$("[data-acct]").forEach(b => b.addEventListener("click", () => {
   const k = b.dataset.acct;
@@ -3906,25 +4141,31 @@ async function chatCreateGroup(){
   const name = (window.prompt("نام گروه را وارد کنید:") || "").trim();
   if(!name) return;
   const membersRaw = (window.prompt("نام‌های کاربری کاربران را با کاما جدا کنید (اختیاری):", "") || "").trim();
-  const names = membersRaw.split(/[,،\s]+/).map(s => s.trim()).filter(Boolean);
+  const names = membersRaw.split(/[,،\s]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
+  let rid = null;
+  /* نخست RPC (SECURITY DEFINER) تا عضوگذاری با RLS مشکل نداشته باشد */
   if(typeof sb.rpc === "function"){
-    const { data:rid, error } = await sb.rpc("create_group_room", { title:name, member_usernames:names });
-    if(!error && rid){
-      chatKind = "group"; const kg = ddGet("chatKind"); if(kg) kg.value = "group";
-      await chatLoadRooms(); await chatOpen(rid);
-      toast("گروه ساخته شد.");
-      return;
+    try{
+      const r = await sb.rpc("create_group_room", { title: name, member_usernames: names });
+      if(!r.error && r.data){ rid = typeof r.data === "string" ? r.data : (r.data && r.data.id) || null; }
+    }catch(e){ rid = null; }
+  }
+  if(!rid){
+    // بازگشت به درج مستقیم (وقتی RPC نصب نشده است)
+    const { data:room, error } = await sb.from("rooms").insert({ type:"group", name, created_by:session.sbId }).select().single();
+    if(error){ toast(faErr(error.message)); return; }
+    rid = room.id;
+    await sb.from("room_members").insert({ room_id:rid, user_id:session.sbId, role:"admin" });
+    for(const n of names){
+      const { data:pf } = await sb.from("profiles").select("id").eq("username", n).maybeSingle();
+      if(pf && pf.id !== session.sbId){
+        const { error:me } = await sb.from("room_members").insert({ room_id:rid, user_id:pf.id, role:"member" });
+        if(me) toast("عضو «" + n + "» اضافه نشد (محدودیت دسترسی).");
+      }
     }
   }
-  const { data:room, error } = await sb.from("rooms").insert({ type:"group", name, created_by:session.sbId }).select().single();
-  if(error){ toast(faErr(error.message)); return; }
-  await sb.from("room_members").insert({ room_id:room.id, user_id:session.sbId, role:"admin" });
-  for(const n of names){
-    const { data:pf } = await sb.from("profiles").select("id").eq("username", n).maybeSingle();
-    if(pf) await sb.from("room_members").insert({ room_id:room.id, user_id:pf.id, role:"member" });
-  }
   chatKind = "group"; const kg = ddGet("chatKind"); if(kg) kg.value = "group";
-  await chatLoadRooms(); await chatOpen(room.id);
+  await chatLoadRooms(); await chatOpen(rid);
   toast("گروه ساخته شد.");
 }
 async function chatStartDm(){
@@ -4009,7 +4250,7 @@ $("#btnNewDm").addEventListener("click", chatStartDm);
 ddInit($("#chatKind"), v => { chatKind = v || "group"; chatSel = null; chatLoadRooms(); });
 /* ── اعلان‌های یکپارچه + نسخه + سرویس‌ورکر ─────────── */
 const NOTIF_KEY = "didban_notif_v1";
-const APP_VERSION = 9;
+const APP_VERSION = 10;
 let notifs = [];
 function loadNotifs(){ try{ const v = JSON.parse(localStorage.getItem(NOTIF_KEY)); notifs = Array.isArray(v) ? v : []; }catch(e){ notifs = []; } }
 function saveNotifs(){ try{ localStorage.setItem(NOTIF_KEY, JSON.stringify(notifs.slice(0, 40))); }catch(e){} }
@@ -4021,6 +4262,10 @@ function pushNotif(n){
 }
 function renderNotifs(){
   const u = unreadCount();
+  const sub = $("#notifSub");
+  if(sub) sub.textContent = notifs.length
+    ? (u ? fa(u) + " خوانده‌نشده · " + fa(notifs.length) + " اعلان" : "همه خوانده شد · " + fa(notifs.length) + " اعلان")
+    : "اعلانی وجود ندارد";
   const bc = $("#bellCount");
   if(bc){ bc.textContent = fa(u); bc.classList.toggle("hidden", u === 0); }
   const td = $("#tabDot");
@@ -4045,7 +4290,10 @@ $("#btnBell").addEventListener("click", () => {
   const p = $("#acctNotif");
   if(p){
     p.classList.toggle("hidden");
-    if(!p.classList.contains("hidden") && p.scrollIntoView) p.scrollIntoView({ behavior:"smooth", block:"start" });
+    const open = !p.classList.contains("hidden");
+    p.setAttribute("aria-hidden", open ? "false" : "true");
+    const b = $("#btnBell"); if(b) b.setAttribute("aria-expanded", open ? "true" : "false");
+    if(open && p.scrollIntoView) p.scrollIntoView({ behavior:"smooth", block:"nearest" });
   }
 });
 $("#btnNotifAll").addEventListener("click", markAllRead);
