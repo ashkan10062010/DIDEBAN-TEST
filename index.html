@@ -3826,12 +3826,25 @@ let authBusy = false;                      // جلوگیری از ارسال د�
 let authOtpSent = false;                   // آیا کد این مرحله پیش‌تر ارسال شده (جلوگیری از ارسال دوباره)
 let authVerifyType = "signup";             // نوع تأیید: signup | email | recovery (یک فراخوانی در هر تلاش)
 let authVerifying = false;                 // قفل ضدکلیک پیاپی روی بررسی کد
-let pendingAuthEmail = "";                 // ایمیلی که در انتظار تأیید کد ثبت‌نام است
+let pendingAuthEmail = "";                 // ایمیلی که در انتظار تأیید کد ثبت‌نام است (همیشه کوچک‌نویسی‌شده)
 let pendingCode = null;
-/* انصراف/پاک‌سازی حالت تأیید ثبت‌نام — هر جا حالت عوض می‌شود صدا زده می‌شود */
+/* ── ماشین حالت صریح ثبت‌نام ──
+   idle        : کاربر هنوز درخواست کد نداده → «ساخت حساب» می‌تواند signUp کند
+   awaiting_otp: کد ۸ رقمی ارسال شده → «ساخت حساب» فقط همان کد را یک‌بار بررسی می‌کند
+   (هر دو حالت با authSignupVerify هم‌نشان می‌مانند تا مسیرهای پیشین نشکنند) */
+let authRegStage = "idle";
+let authTypeRetried = false;               // آیا fallback یک‌باره با type:"email" امتحان شده است
+function enterAwaitingOtp(mail, type){
+  const m = cleanMail(mail || pendingAuthEmail);
+  if(m) pendingAuthEmail = m;
+  authSignupVerify = true;
+  authRegStage = "awaiting_otp";
+  if(type && authVerifyType !== type) authVerifyType = type;   // اگرSignUp مقدار "signup" را ست کرده، بازنویسی نمی‌شود
+}
+/* انصراف از حالت تأیید — فقط با تعویض سربرگ، تغییر ایمیل، ورود/ثبت موفق یا خروج */
 function resetSignupVerify(){
   authSignupVerify = false; authOtpSent = false; pendingAuthEmail = "";
-  authVerifyType = "signup";
+  authVerifyType = "signup"; authRegStage = "idle"; authTypeRetried = false;
   pendingCode = null;
   const box = $("#authOtpBox"); if(box) box.classList.add("hidden");
 }
@@ -3900,6 +3913,8 @@ function newOtp(email){
   pendingCode = genCode();
   $("#authOtpCode").textContent = pendingCode;
   $("#authOtpBox").classList.remove("hidden");
+  /* کد آزمایشی ساخته شد → مرحلهٔ awaiting، بدون دست‌زدن به authVerifyType */
+  if(authMode === "register" || authOtpOnly) enterAwaitingOtp(email, authVerifyType || "signup");
   toast("کد تأیید ساخته شد (نسخهٔ آزمایشی — بدون ارسال ایمیل).");
 }
 /* هم‌گام‌سازی نشست: مانع دوباره‌کاری (توست/رندر/آبریزی) میان
@@ -3915,6 +3930,7 @@ function authTeardown(){
   shSyncing = false;
   authSyncedId = "";
   try{ renderShared(); }catch(e){}
+  resetSignupVerify();       // حالت تأیید کد هم با خروج پاک می‌شود
 }
 function startSession(s, opts){
   const o = opts || {};
@@ -3977,30 +3993,46 @@ function doAuthSubmit(){
     toast("گذرواژه بازنشانی شد؛ اکنون وارد شوید.");
     return;
   }
-  if(!checkConfirm()) return;
+  /* حالت محلی (mock) هم همان ماشین حالت را رعایت می‌کند */
   if(authMode === "register"){
+    const awaiting = authSignupVerify || authRegStage === "awaiting_otp";
+    if(awaiting){
+      /* «ساخت حساب» فقط همان کد را بررسی می‌کند؛ درخواست یا ریست کد نمی‌دهد */
+      if(!pendingCode || pendingCode === "PENDING" || pendingCode === "SENT")
+        return authErr("هنوز کدی ساخته نشده؛ دکمهٔ «دریافت کد تأیید» را بزنید تا کد ۸ رقمی نمایش داده شود.");
+      if(cleanOtp(code).length !== OTP_LEN) return authErr("کد تأیید باید دقیقاً ۸ رقم باشد.");
+      if(cleanOtp(code) !== String(pendingCode)) return authErr("کد تأیید ۸ رقمی نادرست است؛ دوباره امتحان کنید.");
+      if(!user) return authErr("نام کاربری را وارد کنید.");
+      if(!isMail(pendingAuthEmail || email)) return authErr("ایمیل معتبر وارد کنید.");
+      if(pass.length < 6) return authErr("گذرواژه باید دست‌کم ۶ نویسه باشد.");
+      if(!checkConfirm()) return;
+      if(users[user]) return authErr("این نام کاربری قبلاً ثبت شده است.");
+      const mailF = cleanMail(pendingAuthEmail || email);
+      users[user] = { email: mailF, pass, at:Date.now() };
+      writeJSON(USERS_KEY, users);
+      resetSignupVerify();
+      return startSession({ mode:"user", name:user, email: mailF });
+    }
     if(!user) return authErr("نام کاربری را وارد کنید.");
     if(!isMail(email)) return authErr("ایمیل معتبر وارد کنید (مثلاً ali@example.com).");
     if(pass.length < 6) return authErr("گذرواژه باید دست‌کم ۶ نویسه باشد.");
-    /* «ساخت حساب» فقط حساب را آماده می‌کند و درخواست کد نمی‌فرستد (رفع تداخل rate-limit) */
-    if(!pendingCode){ pendingAuthEmail = email; authSignupVerify = true;
-      return authErr("اطلاعات ثبت‌نام کامل است؛ حالا دکمهٔ «دریافت کد تأیید» را بزنید تا کد ۸ رقمی نمایش داده شود."); }
-    if(cleanOtp(code).length !== OTP_LEN) return authErr("کد تأیید باید دقیقاً ۸ رقم باشد.");
-    if(cleanOtp(code) !== pendingCode) return authErr("کد تأیید ۸ رقمی نادرست است.");
-    if(users[user]) return authErr("این نام کاربری قبلاً ثبت شده است.");
-    users[user] = { email, pass, at:Date.now() };
-    writeJSON(USERS_KEY, users);
-    return startSession({ mode:"user", name:user, email });
+    if(!checkConfirm()) return;
+    enterAwaitingOtp(email, "signup");      // فقط حالت را باز می‌کند؛ کد با دکمهٔ مستقل گرفته می‌شود
+    return authErr("اطلاعات ثبت‌نام کامل است؛ حالا دکمهٔ «دریافت کد تأیید» را بزنید تا کد ۸ رقمی نمایش داده شود.");
   }
   if(authOtpOnly){
-    if(!isMail(email)) return authErr("ایمیل معتبر وارد کنید.");
+    const mailF = cleanMail(email) || pendingAuthEmail;
+    if(!isMail(mailF)) return authErr("ایمیل معتبر وارد کنید.");
     /* دکمهٔ «ورود» خودش کد نمی‌سازد؛ کد فقط با دکمهٔ مستقل «دریافت کد تأیید» گرفته می‌شود */
-    if(!pendingCode){ return authErr("ابتدا دکمهٔ «دریافت کد تأیید» را بزنید تا کد ۸ رقمی نمایش داده شود."); }
+    if(!pendingCode || pendingCode === "PENDING" || pendingCode === "SENT")
+      return authErr("ابتدا دکمهٔ «دریافت کد تأیید» را بزنید تا کد ۸ رقمی نمایش داده شود.");
     if(cleanOtp(code).length !== OTP_LEN) return authErr("کد تأیید باید دقیقاً ۸ رقم باشد.");
-    if(cleanOtp(code) !== pendingCode) return authErr("کد تأیید ۸ رقمی نادرست است.");
-    const hit = Object.keys(users).find(k => users[k].email === email);
-    return startSession({ mode:"user", name: hit || email.split("@")[0], email });
+    if(cleanOtp(code) !== String(pendingCode)) return authErr("کد تأیید ۸ رقمی نادرست است.");
+    const hit = Object.keys(users).find(k => cleanMail(users[k].email || "") === mailF);
+    resetSignupVerify();
+    return startSession({ mode:"user", name: hit || mailF.split("@")[0], email: mailF });
   }
+  if(!checkConfirm()) return;
   if(!user) return authErr("نام کاربری یا ایمیل را وارد کنید.");
   if(pass.length < 6) return authErr("گذرواژه باید دست‌کم ۶ نویسه باشد.");
   if(!Object.keys(users).length) return authErr("هنوز حسابی در این مرورگر ساخته نشده؛ سربرگ «ثبت‌نام» را بزنید یا وارد مهمان شوید.");
@@ -4014,7 +4046,7 @@ $("#authPass").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preve
 $("#authCode").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); doAuthSubmit(); } });
 /* تغییر ایمیل در حالت تأیید = انصراف از آن مرحله (کد به ایمیل دیگر معتبر نیست) */
 $("#authEmail").addEventListener("input", () => {
-  if(!authSignupVerify) return;
+  if(!authSignupVerify && authRegStage !== "awaiting_otp") return;
   resetSignupVerify();
   otpLeft = 0; clearInterval(otpTimer); otpRelease("دریافت کد تأیید");   // آزاد کردن دکمهٔ کد از قفل/شمارش قبلی
   toast("ایمیل عوض شد؛ برای کد تازه دوباره «ساخت حساب» را بزنید.");
@@ -4156,19 +4188,23 @@ async function sendOtp(){
   authErr("");
   otpBusy = true; b.disabled = true; b.classList.add("busy"); b.textContent = "در حال ارسال…";
   if(!hasSupabaseConfig() || !sb){                 // بدون بک‌اند → جریان محلی/آزمایشی
-    newOtp(email); toast("کد آزمایشی ۸ رقمی ساخته شد (Supabase تنظیم نشده است).");
+    newOtp(email);                                 // newOtp خودش حالت awaiting را باز می‌کند
+    toast("کد آزمایشی ۸ رقمی ساخته شد (Supabase تنظیم نشده است).");
     otpRelease(); otpCooldown(60);
     return;
   }
   try{
     /* درخواست صریح کاربر: فقط کد ۸ رقمی، بدون گزینه‌های لینکی */
-    const { error } = await sendEmailOtp(email, { shouldCreateUser: authMode === "register" && !authSignupVerify && !pendingAuthEmail });
+    const { error } = await sendEmailOtp(email, { shouldCreateUser: authMode === "register" && authRegStage !== "awaiting_otp" && !pendingAuthEmail });
     if(error){ otpRelease(); authErr(faErr(error.message)); return; }
     pendingCode = "SENT";
-    if(authSignupVerify){ authOtpSent = true; if(!pendingAuthEmail) pendingAuthEmail = cleanMail(email); }
+    /* کد ارسال شد → awaiting؛ نوع موجود (مثلاً "signup" که signUp ست کرده) حفظ می‌شود */
+    if(authMode === "register" || authOtpOnly || authSignupVerify) enterAwaitingOtp(email, authVerifyType || "signup");
+    else pendingAuthEmail = cleanMail(email);
+    authOtpSent = true;
     $("#authOtpBox").classList.add("hidden");
     otpRelease();
-    otpCooldown(60);                               // قفل ۶۰ ثانیه‌ای + نمایش ثانیه‌های باقی‌مانده
+    otpCooldown(60);                               // قفل ۶۰ ثانیه‌ای فقط روی همین دکمه (نه «ساخت حساب»)
     toast("کد ۸ رقمی به «" + cleanMail(email) + "» ارسال شد.");
   }catch(e){ otpRelease(); authErr("ارسال کد ناموفق بود؛ دوباره تلاش کنید."); }
 }
@@ -4245,49 +4281,55 @@ async function doAuthSubmitSB(){
       /* توست فقط داخل applyAuthSession زده می‌شود → دو پیام پشت سر هم نداریم */
       return applyAuthSession(v.data, mailForSession, null, "گذرواژه بازنشانی شد و وارد حساب شدید.");
     }
-    if(!checkConfirm()) return;
+    /* ── ثبت‌نام: ماشین حالت idle → awaiting_otp ── */
     if(authMode === "register"){
-      if(!user) return authErr("نام کاربری را وارد کنید.");
-      if(!isMail(email)) return authErr("ایمیل معتبر وارد کنید (مثلاً ali@example.com).");
-      if(pass.length < 6) return authErr("گذرواژه باید دست‌کم ۶ نویسه باشد.");
+      const awaiting = authSignupVerify || authRegStage === "awaiting_otp";
+      const typedMail = cleanMail($("#authEmail").value.trim() || email);
 
-      /* الف) حالت تأیید کد ثبت‌نام: یک فراخوانی verifyOtp با نوع درست.
-         نه signUp دوباره اجرا می‌شود، نه ارسال مجدد کد؛ پس از موفقیت از getSession()
-         تأیید می‌گیریم و پروفایل را از دیتابیس آبریزی (hydrate) می‌کنیم. */
-      if(authSignupVerify){
-        /* هم‌گام‌سازی سخت با ورودی ایمیل پیش از هر فراخوانی */
-        const typedMail = cleanMail($("#authEmail").value.trim() || email);
+      /* الف) awaiting: هرگز signUp و هرگز signInWithOtp اینجا صدا زده نمی‌شود؛
+             فقط همان کد ۸ رقمی، یک‌بار، با نوع درست بررسی می‌شود. */
+      if(awaiting){
+        authRegStage = "awaiting_otp";
         if(isMail(typedMail)) pendingAuthEmail = typedMail;
         const target = pendingAuthEmail || typedMail;
         if(!isMail(target)) return authErr("ایمیل معتبر وارد کنید تا کد تأیید بررسی شود.");
-        if(cleanOtp(code).length !== OTP_LEN) return authErr("کد ۸ رقمی ارسال‌شده را وارد کنید؛ اگر کد نرسید دکمهٔ «دریافت کد تأیید» را بزنید.");
+        if(cleanOtp(code).length !== OTP_LEN) return authErr("کد ۸ رقمی را کامل وارد کنید (فقط رقم).");
         if(authVerifying) return;                                     // کلیک پیاپی → درخواست تکراری نه
         authVerifying = true;
         let v;
-        try{ v = await verifyEmailOtp(target, code, authVerifyType); }  // یک‌بار: signup یا email
+        try{ v = await verifyEmailOtp(target, code, authVerifyType || "signup"); }
         finally{ authVerifying = false; }
         if(v.error){
-          /* حالت تأیید حفظ می‌شود؛ هرگز در همین مسیر signInWithOtp دوباره صدا زده نمی‌شود */
-          console.error("verifyOtp(signup):", v.error);
-          if(/invalid|expired|not found|security|rate/i.test(v.error.message || "")){
-            toast("کد ۸ رقمی معتبر نیست یا منقضی شده است.");
-            return authErr("کد ثبت‌نام معتبر نیست یا منقضی شده؛ دوباره کد را وارد کنید یا با «دریافت کد تأیید» کد تازه بگیرید.");
+          const em = String(v.error.message || "");
+          console.error("verifyOtp(" + (authVerifyType || "signup") + "):", v.error);
+          if(/rate|too many|same address|For security|only request/i.test(em)){
+            /* سقف ارسال: کد فعلی هنوز معتبر است؛ ارسال مجدد نمی‌کنیم و حالت را نمی‌شکنیم */
+            return authErr("درخواست کد تازه موقتاً محدود شده است؛ همان کد ۸ رقمی را وارد کنید و «ساخت حساب» را بزنید.");
           }
-          toast("بررسی کد ناموفق بود.");
-          return authErr(faErr(v.error.message));
+          if((authVerifyType || "signup") === "signup" && !authTypeRetried && /type|invalid|expired|not found/i.test(em)){
+            authTypeRetried = true; authVerifyType = "email";          // یک‌بار fallback، بدون ارسال مجدد
+            return authErr("کد با نوع «ثبت‌نام» پذیرفته نشد؛ دوباره «ساخت حساب» را بزنید تا همان کد با نوع «ورود» بررسی شود.");
+          }
+          return authErr("کد تأیید معتبر نیست یا منقضی شده است؛ دوباره وارد کنید یا پس از پایان شمارش، کد تازه بگیرید.");
         }
         let confirmed = v.data;
         try{
           const { data:sc } = await sb.auth.getSession();              // تأیید نشست از منبع اصلی
           if(sc && sc.session) confirmed = { session: sc.session, user: sc.session.user || (v.data && v.data.user) };
         }catch(e){ /* همان دادهٔ verifyOtp کافی است */ }
-        resetSignupVerify();
+        resetSignupVerify();                                           // پاک‌سازی حالت + جلوگیری از تکرار UI
         await applyAuthSession(confirmed, target, user);
-        hydrateProfile();                                             // پروفایل از دیتابیس
+        hydrateProfile();                                              // پروفایل از دیتابیس
         return true;
       }
 
-      /* ب) ثبت‌نام با گذرواژه */
+      /* ب) idle: اعتبارسنجی ورودی‌ها و ساخت حساب */
+      if(!checkConfirm()) return;
+      if(!user) return authErr("نام کاربری را وارد کنید.");
+      if(!isMail(email)) return authErr("ایمیل معتبر وارد کنید (مثلاً ali@example.com).");
+      if(pass.length < 6) return authErr("گذرواژه باید دست‌کم ۶ نویسه باشد.");
+
+      /* ساخت حساب با گذرواژه */
       const { data, error } = await sb.auth.signUp({ email: cleanMail(email), password:pass,
         options:{ data:{ username:user, display_name:user } } });
       if(error) return authErr(faErr(error.message));
@@ -4299,16 +4341,12 @@ async function doAuthSubmitSB(){
         return applyAuthSession(data, email, user);
       }
 
-      /* پ) data.session === null → تأیید ایمیل لازم است.
-         بلافاصله پس از signUp هیچ signInWithOtp اجرا نمی‌شود: خودِ Supabase کد ۸ رقمیِ ثبت‌نام
-         را طبق قالب ایمیل می‌فرستد و کاربر فقط با دکمهٔ «دریافت کد تأیید» درخواست کد تازه می‌دهد. */
-      pendingAuthEmail = cleanMail(email);
-      authSignupVerify = true;
-      authVerifyType = "signup";
+      /* data.session === null → تأیید ایمیل لازم است و خودِ Supabase کد ۸ رقمی را فرستاده؛
+             فقط وارد awaiting می‌شویم (هیچ signInWithOtp اضافه‌ای برای جلوگیری از rate-limit). */
+      enterAwaitingOtp(email, "signup");
       authOtpSent = false;
-      pendingCode = null;
-      const fc = $("#authCode"); if(fc){ fc.focus({ preventScroll:true }); }
-      return authErr("حساب ساخته شد؛ کد ۸ رقمی تأیید به ایمیل شما ارسال می‌شود. کد را وارد و دوباره «ساخت حساب» را بزنید — اگر کد نرسید، با دکمهٔ «دریافت کد تأیید» کد تازه بگیرید.");
+      pendingCode = "PENDING";
+      return authErr("حساب ساخته شد و کد ۸ رقمی به «" + pendingAuthEmail + "» ارسال می‌شود؛ کد را وارد و دوباره «ساخت حساب» را بزنید. اگر کد نرسید، «دریافت کد تأیید» را بزنید.");
     }
     if(authOtpOnly){
       if(!isMail(email)) return authErr("برای «ورود با کد تأیید» ایمیل معتبر وارد کنید.");
