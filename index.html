@@ -3756,7 +3756,9 @@ function otpCooldown(sec){
 function faErr(m){
   const s = String(m || "");
   if(/OTP should be exactly 6 digits|invalid otp|TokenExpired|invalid or expired/i.test(s)) return "کد تأیید نامعتبر یا منقضی شده است؛ دوباره کد بگیرید.";
-  if(/same address recently|For security/i.test(s)) return "همین ایمیل چند لحظه پیش کد گرفت؛ کمی صبر کنید.";
+  if(/same address recently|For security|only request this (once|after)/i.test(s)) return "برای دریافت کد تازه باید چند لحظه صبر کنید (محدودیت ارسال).";
+  if(/recovery not allowed|not allowed for this|password recovery/i.test(s)) return "بازیابی گذرواژه با کد برای این پروژه فعال نیست؛ قالب Recovery در Supabase را بررسی کنید.";
+  if(/no session returned|invalid_grant/i.test(s)) return "کد تأیید معتبر نیست یا منقضی شده است؛ دکمهٔ «دریافت کد تأیید» را بزنید.";
   if(/already registered|already been registered/i.test(s)) return "این ایمیل قبلاً ثبت شده است؛ وارد شوید.";
   if(/invalid login credentials/i.test(s)) return "ایمیل یا گذرواژه نادرست است.";
   if(/Email not confirmed/i.test(s)) return "ایمیل هنوز تأیید نشده؛ کد تأیید را وارد کنید.";
@@ -3769,17 +3771,24 @@ function faErr(m){
    verifyOtp و توکن ۶ رقمی پیش می‌رود؛ هیچ emailRedirectTo فرستاده نمی‌شود. */
 const cleanMail = s => String(s || "").trim().toLowerCase().replace(/\s+/g, "");
 const cleanOtp = s => String(s || "").replace(/\D/g, "").slice(0, 6);
-async function sendEmailOtp(email){
+/* ⚠ یادآوری تنظیمات Supabase Dashboard (تغییری در این فایل انجام نمی‌شود):
+   در Auth ← Email Templates باید هر سه قالب «Magic Link»، «Confirm signup» و «Recovery»
+   روی متغیر {{ .Token }} تنظیم شده باشند (نه {{ .ConfirmationURL }}) تا کد ۶ رقمی ارسال شود. */
+async function sendEmailOtp(email, opts){
+  const o = opts || {};
   const cleanEmail = cleanMail(email);
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) return { error:{ message:"invalid email" } };
   try{
+    /* signInWithOtp فقط برای درخواستِ صریح کد (ورود با کد / بازیابی / ارسال مجدد).
+       هیچ emailRedirectTo یا گزینهٔ لینکی پاس داده نمی‌شود. */
     const { error } = await sb.auth.signInWithOtp({
       email: cleanEmail,
-      options:{ shouldCreateUser: true }              // بدون emailRedirectTo → فقط کد ۶ رقمی
+      options:{ shouldCreateUser: o.shouldCreateUser === true }
     });
     return { error };
   }catch(e){ return { error:{ message: (e && e.message) || "network" } }; }
 }
+/* type: "signup" برای تأیید حساب تازه‌ساخته، "email" برای ورود با کد، "recovery" برای بازیابی گذرواژه */
 async function verifyEmailOtp(email, token, type){
   const cleanEmail = cleanMail(email), cleanToken = cleanOtp(token);
   if(cleanToken.length !== 6) return { error:{ message:"OTP should be exactly 6 digits" } };
@@ -3822,7 +3831,8 @@ async function sendOtp(){
     return;
   }
   b.classList.add("busy"); b.textContent = "در حال ارسال…";
-  const { error } = await sendEmailOtp(email);
+  /* درخواست صریح کاربر: فقط کد ۶ رقمی، بدون گزینه‌های لینکی */
+  const { error } = await sendEmailOtp(email, { shouldCreateUser: authMode === "register" && !authSignupVerify });
   b.classList.remove("busy"); b.textContent = "دریافت کد تأیید";
   if(error){ authErr(faErr(error.message)); return; }
   pendingCode = "SENT";
@@ -3858,26 +3868,37 @@ async function doAuthSubmitSB(){
   const btn = $("#authSubmit"); const old = btn.textContent;
   btn.disabled = true; btn.textContent = "لطفاً صبر کنید…";
   try{
-    if(authForgot){                                  // بازنشانی گذرواژه — Supabase
-      if(!isMail(email)) return authErr("ایمیل معتبر وارد کنید.");
+    /* بازنشانی گذرواژه با کد ۶ رقمی داخل خود برنامه — بدون لینک و بدون ترک صفحه.
+       (resetPasswordForEmail همیشه لینک می‌فرستد، پس استفاده نمی‌شود.)
+       مرحلهٔ ۱: درخواست صریح کد ← signInWithOtp  |  مرحلهٔ ۲: verifyOtp ← سپس updateUser */
+    if(authForgot){
+      const target = pendingAuthEmail || cleanMail(email);
+      if(!isMail(email) && !isMail(target)) return authErr("برای بازیابی، ایمیل معتبر وارد کنید.");
       if(!pendingCode){
-        const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: location.href });
-        if(error) return authErr(faErr(error.message));
-        pendingCode = "LINK";
+        const s = await sendEmailOtp(target, { shouldCreateUser:false });   // فقط درخواست صریح کاربر
+        if(s.error) return authErr(faErr(s.error.message));
+        pendingCode = "SENT"; pendingAuthEmail = cleanMail(target); authOtpSent = true;
         $("#authOtpBox").classList.add("hidden");
         otpCooldown(60);
-        authErr("لینک بازیابی به ایمیل ارسال شد. آن را باز کنید، سپس گذرواژهٔ تازه و تأییدش را وارد و دکمه را بزنید.");
-        toast("لینک بازیابی ارسال شد.");
-        return;
+        toast("کد ۶ رقمی بازیابی ارسال شد.");
+        return authErr("کد ۶ رقمی به «" + pendingAuthEmail + "» ارسال شد؛ کد را با گذرواژهٔ تازه وارد و «بازنشانی گذرواژه» را بزنید.");
       }
+      if(cleanOtp(code).length !== 6) return authErr("کد بازیابی باید دقیقاً ۶ رقم باشد.");
       if(!checkConfirm()) return;
-      const { error } = await sb.auth.updateUser({ password: $("#authPass").value });
-      if(error) return authErr(faErr(error.message));
-      authForgot = false; pendingCode = null;
+      let v = await verifyEmailOtp(pendingAuthEmail, code, "recovery");
+      if(v.error) v = await verifyEmailOtp(pendingAuthEmail, code, "email");
+      if(v.error){ pendingCode = null; authOtpSent = false; return authErr(faErr(v.error.message)); }
+      if(!(v.data && v.data.session) || !v.data.session.access_token){
+        pendingCode = null; authOtpSent = false;
+        return authErr("نشست بازیابی دریافت نشد؛ کد منقضی شده است. دوباره کد بگیرید.");
+      }
+      const up = await sb.auth.updateUser({ password: $("#authPass").value });
+      if(up.error) return authErr(faErr(up.error.message));
+      const mailForSession = pendingAuthEmail;
+      authForgot = false; resetSignupVerify(); pendingCode = null; pendingAuthEmail = "";
       $("#authPass").value = ""; $("#authPass2").value = "";
-      setAuthMode("login");
-      toast("گذرواژه بازنشانی شد.");
-      return;
+      toast("گذرواژه بازنشانی شد و وارد حساب شدید.");
+      return applyAuthSession(v.data, mailForSession, null);
     }
     if(!checkConfirm()) return;
     if(authMode === "register"){
@@ -3885,11 +3906,13 @@ async function doAuthSubmitSB(){
       if(!isMail(email)) return authErr("ایمیل معتبر وارد کنید (مثلاً ali@example.com).");
       if(pass.length < 6) return authErr("گذرواژه باید دست‌کم ۶ نویسه باشد.");
 
-      /* الف) اگر در حالت تأیید هستیم و کد وارد شده، همین‌جا تأیید کن (دکمهٔ اصلی دوباره signUp نمی‌کند) */
+      /* الف) اگر در حالت تأیید هستیم و کد وارد شده، همین‌جا تأیید کن (دکمهٔ اصلی دوباره signUp نمی‌کند)
+         تأیید حساب تازه‌ساخته با type:"signup" و در صورت لازم بازگشت به type:"email" */
       if(authSignupVerify){
         const target = pendingAuthEmail || cleanMail(email);
         if(cleanOtp(code).length !== 6) return authErr("کد ۶ رقمی ارسال‌شده را وارد کنید؛ برای کد تازه دکمهٔ «دریافت کد تأیید» را بزنید.");
-        const v = await verifyEmailOtp(target, code, "signup");
+        let v = await verifyEmailOtp(target, code, "signup");
+        if(v.error) v = await verifyEmailOtp(target, code, "email");
         if(v.error) return authErr(faErr(v.error.message));
         return applyAuthSession(v.data, target, user);
       }
@@ -3906,18 +3929,15 @@ async function doAuthSubmitSB(){
         return applyAuthSession(data, email, user);
       }
 
-      /* پ) data.session === null → تأیید ایمیل لازم است: یک‌بار کد بفرست و در حالت تأیید بمان */
+      /* پ) data.session === null → تأیید ایمیل لازم است.
+         بلافاصله پس از signUp هیچ signInWithOtp اجرا نمی‌شود: خودِ Supabase کد ۶ رقمیِ ثبت‌نام
+         را طبق قالب ایمیل می‌فرستد و کاربر فقط با دکمهٔ «دریافت کد تأیید» درخواست کد تازه می‌دهد. */
       pendingAuthEmail = cleanMail(email);
       authSignupVerify = true;
-      if(!authOtpSent){
-        authOtpSent = true;
-        const s = await sendEmailOtp(pendingAuthEmail);
-        if(s.error){ resetSignupVerify(); return authErr(faErr(s.error.message)); }
-        pendingCode = "SENT";
-        otpCooldown(60);
-      }
+      authOtpSent = false;
+      pendingCode = null;
       const fc = $("#authCode"); if(fc){ fc.focus({ preventScroll:true }); }
-      return authErr("حساب ساخته شد؛ کد ۶ رقمی ارسال شد. کد را وارد و دوباره «ساخت حساب» را بزنید.");
+      return authErr("حساب ساخته شد؛ کد ۶ رقمی به ایمیل ارسال می‌شود. کد را وارد و دوباره «ساخت حساب» را بزنید — اگر کد نرسید، «دریافت کد تأیید» را بزنید.");
     }
     if(authOtpOnly){
       if(!isMail(email)) return authErr("ایمیل معتبر وارد کنید.");
@@ -3931,11 +3951,13 @@ async function doAuthSubmitSB(){
     if(pass.length < 6) return authErr("گذرواژه باید دست‌کم ۶ نویسه باشد.");
     const { data, error } = await sb.auth.signInWithPassword({ email: cleanMail(mail), password:pass });
     if(error){
-      if(/Email not confirmed/i.test(error.message)){        // ایمیل تأییدنشده → کد ۶ رقمی
+      if(/Email not confirmed/i.test(error.message)){
+        // ایمیل تأییدنشده: حالت «ورود با کد» را نشان می‌دهیم و کاربر خودش کد را درخواست می‌کند
+        // (در این مسیر عمداً signInWithOtp خودکار اجرا نمی‌شود)
         authOtpOnly = true; setAuthMode("login");
-        const s = await sendEmailOtp(mail);
-        if(!s.error) otpCooldown(60);
-        return authErr("ایمیل شما هنوز تأیید نشده؛ کد ۶ رقمی ارسال شد — آن را وارد کنید.");
+        pendingAuthEmail = cleanMail(mail);
+        const b = $("#btnSendOtp"); if(b){ b.textContent = "دریافت کد تأیید ایمیل"; }
+        return authErr("ایمیل شما هنوز تأیید نشده است؛ دکمهٔ «دریافت کد تأیید ایمیل» را بزنید تا کد ۶ رقمی ارسال شود.");
       }
       return authErr(faErr(error.message));
     }
@@ -3961,10 +3983,11 @@ function wireSupabaseAuth(){
   if(!sb || !sb.auth || typeof sb.auth.onAuthStateChange !== "function") return;
   sb.auth.onAuthStateChange((event, snap) => {
     if(event === "SIGNED_OUT"){ session = null; try{ localStorage.removeItem(AUTH_KEY); }catch(e){} chatTeardown(); applyPermissions(); showGate(); return; }
-    if(event === "PASSWORD_RECOVERY"){          // لینک بازیابی باز شد → نمایش فرم گذرواژهٔ تازه
-      authForgot = true; authOtpOnly = false; pendingCode = "LINK";
+    if(event === "PASSWORD_RECOVERY"){          // فقط برای حالت قدیمی که کسی لینک را باز کند
+      authForgot = true; authOtpOnly = false;
+      resetSignupVerify();                       // بازیابی از این نسخه فقط با کد ۶ رقمی انجام می‌شود
       hideGate(); setAuthMode("login");
-      toast("لینک بازیابی باز شد؛ گذرواژهٔ تازه را تعیین کنید.");
+      toast("برای تعیین گذرواژهٔ تازه، ایمیل را بزنید و «دریافت کد تأیید» را فشار دهید.");
       return;
     }
     if(event === "SIGNED_IN" && snap && snap.user){
