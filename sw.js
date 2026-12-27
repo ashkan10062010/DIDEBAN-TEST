@@ -1,12 +1,14 @@
 /* ═══════════════════════════════════════════════════════════════
-   دیدبان — سرویس‌ورکر (نسخهٔ ۰٫۹٫۱ / version 10)
-   • پوستهٔ برنامه (app shell) در کش
+   دیدبان — سرویس‌ورکر (نسخهٔ ۰٫۹٫۲ / version 11)
+   • پوستهٔ برنامه در کش (بدون کشیدن version.json)
+   • version.json همیشه شبکه‌اول و بدون بازگشت به کش → بررسی نسخه دقیق
    • به‌روزرسانی با جریان SKIP_WAITING ← رفرش صفحه
    • Web Push + notificationclick
    ═══════════════════════════════════════════════════════════════ */
-const CACHE = "didban-shell-v10";
-const APP_VERSION = 10;
-const SHELL = ["./", "./index.html", "./version.json"];
+const CACHE = "didban-shell-v11";
+const APP_VERSION = 11;
+/* فقط پوستهٔ برنامه — version.json عمداً در اینجا نیست */
+const SHELL = ["./", "./index.html"];
 
 self.addEventListener("install", event => {
   event.waitUntil(
@@ -36,16 +38,26 @@ self.addEventListener("message", event => {
   }
 });
 
-/* استراتژی: شبکه اول (محتوای تازه) ← سپس کش ← سپس پوسته (آفلاین) */
 self.addEventListener("fetch", event => {
   const req = event.request;
   if(req.method !== "GET") return;
   let url;
   try{ url = new URL(req.url); }catch(e){ return; }
-  if(url.origin !== self.location.origin) return;          // فقط دارایی‌های هم‌دامنه
-  if(url.pathname.indexOf("/auth/v1/") > -1) return;       // درخواست‌های Supabase عبور می‌کنند
-  if(url.pathname.indexOf("/rest/v1/") > -1) return;
-  if(url.pathname.indexOf("/realtime/") > -1) return;
+
+  /* درخواست‌های Supabase همیشه عبور می‌کنند (بدون دخالت کش) */
+  if(url.origin !== self.location.origin){
+    if(/supabase/i.test(url.hostname)) return;
+    return;
+  }
+  if(/\/auth\/v1\/|\/rest\/v1\/|\/storage\/v1\/|\/realtime\//.test(url.pathname)) return;
+
+  /* version.json: شبکه‌اول، بدون cache و بدون بازگشت به نسخهٔ کهنه */
+  if(/\/version\.json$/.test(url.pathname)){
+    event.respondWith(fetch(new Request(url.href, { cache:"no-store", headers:{ "Cache-Control":"no-cache" } })));
+    return;
+  }
+
+  /* بقیهٔ دارایی‌های هم‌دامنه: شبکه اول ← کش ← پوسته (برای حالت آفلاین) */
   event.respondWith(
     fetch(req).then(res => {
       if(res && res.status === 200 && res.type === "basic"){

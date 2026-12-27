@@ -564,7 +564,16 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 .dd-val .swatch{width:11px;height:11px;border-radius:50%;flex:0 0 auto;background:var(--line)}
 .dd-caret{flex:0 0 auto;transition:transform .22s cubic-bezier(.22,1,.36,1)}
 .dd.open .dd-caret{transform:rotate(180deg)}
-.dd-menu{position:absolute;top:calc(100% + 6px);inset-inline:0;z-index:70;background:var(--card);
+/* منوها همیشه بالای فهرست/متن قرار می‌گیرند و بریده نمی‌شوند */
+.dd.open{position:relative;z-index:1600}
+.panel.has-dd,.panel.has-dd>*,.acard.allow-dd,.acard.allow-dd>*{overflow:visible}
+.list-tools,.shared-bar,.shared-form,.chat-bar,.sortbox,.listbar{overflow:visible}
+.shared-bar{position:relative;z-index:3}
+.list-tools{position:relative;z-index:3}
+#shPanel .dd-menu,#sharedList{transform:none}
+.shared-item,.shared-empty,.chat-item,.notif-item{position:relative;z-index:1}
+[data-theme="dark"] .dd-menu{background:#1E1C19;border-color:var(--ink)}
+.dd-menu{position:absolute;top:calc(100% + 6px);inset-inline:0;z-index:1600;background:var(--card);color:var(--ink);
   border:1.5px solid var(--ink);border-radius:10px;padding:8px;box-shadow:0 14px 30px rgba(0,0,0,.3);
   flex-direction:column;flex-wrap:nowrap;gap:6px;max-height:260px;overflow-y:auto;
   -webkit-overflow-scrolling:touch;overscroll-behavior:contain;scroll-behavior:smooth;
@@ -578,6 +587,21 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 .dd-menu[hidden]{display:none!important}
 .dd-menu .chip{margin:0}
 @keyframes ddIn{from{opacity:0;transform:translateY(-8px) scale(.98)}to{opacity:1;transform:none}}
+/* کنترل انتخاب فایل — هم‌خانواده با بقیهٔ کنترل‌های تب پشتیبان */
+.file-field input[type=file]{width:100%;background:var(--elev);border:1.5px solid var(--line);border-radius:8px;
+  padding:7px 9px;font-size:12.5px;font-weight:700;color:var(--ink);min-height:44px;cursor:pointer;
+  font-family:inherit;transition:border-color .2s ease,background .2s ease}
+.file-field input[type=file]:hover{border-color:var(--ink)}
+.file-field input[type=file]:focus-within{border-color:var(--orange)}
+.file-field input[type=file]::file-selector-button{font-family:inherit;font-size:12.5px;font-weight:800;color:var(--ink);
+  background:var(--paper);border:1.5px solid var(--ink);border-radius:7px;padding:7px 11px;margin-inline-end:10px;
+  cursor:pointer;min-height:34px;transition:background .16s ease,transform .16s ease}
+.file-field input[type=file]::file-selector-button:active{transform:scale(.97);background:var(--press)}
+.file-field input[type=file]::-webkit-file-upload-button{font-family:inherit;font-size:12.5px;font-weight:800;color:var(--ink);
+  background:var(--paper);border:1.5px solid var(--ink);border-radius:7px;padding:7px 11px;margin-inline-end:10px;cursor:pointer}
+.sh-flag{font-size:10px;font-weight:800;border-radius:5px;padding:1px 7px;background:var(--info-bg);
+  color:var(--cyan);border:1px solid var(--cyan)}
+.sh-flag.local{background:var(--paper);color:var(--ink2);border-color:var(--line)}
 .dd-hint{font-size:10px;font-weight:800;color:var(--ink2);padding:2px 4px 4px;letter-spacing:.05em;
   width:100%;flex:0 0 auto;border-bottom:1px dashed var(--line);margin-bottom:2px}
 .dd-menu .chip{width:100%;justify-content:flex-start;border-radius:8px;min-height:44px;text-align:start}
@@ -817,7 +841,7 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
       </svg>
       <div>
         <h1 id="authTitle">دیدبان</h1>
-        <span class="sub">ثبت موقعیت دوربین‌های منطقه · نسخهٔ ۰٫۹٫۱</span>
+        <span class="sub">ثبت موقعیت دوربین‌های منطقه · نسخهٔ ۰٫۹٫۲</span>
       </div>
     </div>
     <div class="auth-tabs" role="tablist" aria-label="حالت ورود">
@@ -885,7 +909,7 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
       </svg>
       <div>
         <h1>دیدبان</h1>
-        <span class="sub">ثبت موقعیت دوربین‌های منطقه · نسخهٔ ۰٫۹٫۱</span>
+        <span class="sub">ثبت موقعیت دوربین‌های منطقه · نسخهٔ ۰٫۹٫۲</span>
       </div>
     </div>
     <div class="bar-right">
@@ -1189,7 +1213,7 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
           <div class="healthbar" aria-hidden="true"><i id="healthBar"></i></div>
           <div class="kv" style="margin-top:6px"><span>آخرین خروجی (JSON / CSV)</span><b id="statExport">هرگز</b></div>
           <div class="kv"><span>ذخیره‌سازی خودکار</span><b style="color:var(--cyan)">فعال</b></div>
-          <div class="kv"><span>نسخهٔ برنامه</span><b>۰٫۹٫۱</b></div>
+          <div class="kv"><span>نسخهٔ برنامه</span><b>۰٫۹٫۲</b></div>
           <div class="kv"><span>اتصال Supabase</span><b id="statSb">—</b></div>
           <div class="kv"><span>نام برنامه</span><b>دیدبان</b></div>
           <div class="kv"><span>حالت نمایش</span>
@@ -1210,14 +1234,15 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg>
           </button>
         </div>
-        <div class="panel">
+        <div class="panel has-dd" id="shPanel">
           <div class="panel-h"><span class="num mono">C</span><h3>دوربین‌های دیگران</h3></div>
-          <p class="note" style="margin-top:0">فایل JSON کاربران دیگر را بارگذاری کنید، روی نقشهٔ خود پیش‌نمایش ببینید و فقط با تأیید شما ادغام شود. همه‌چیز روی همین دستگاه ذخیره می‌شود؛ بارگذاری واقعی به فضای اشتراکی (بک‌اند) نیاز دارد.</p>
+          <p class="note" style="margin-top:0">فایل JSON کاربران دیگر را بارگذاری کنید، روی نقشهٔ خود پیش‌نمایش ببینید و فقط با تأیید شما ادغام شود. با Supabase، فایل در Storage (باکت <b>backups</b>) و مشخصات آن در جدول <b>shared_backups</b> ذخیره می‌شود تا همهٔ کاربران ببینند؛ بدون Supabase فقط روی همین دستگاه می‌ماند.</p>
           <div class="shared-form">
             <label class="field"><span class="micro">منطقه / محدوده — الزامی</span><input id="shRegion" placeholder="مثلاً کاشان — بافت قدیم" maxlength="60" autocomplete="off"></label>
             <label class="field"><span class="micro">توضیح</span><input id="shDesc" placeholder="کوچهٔ امام، نیاز به بازبینی" maxlength="90" autocomplete="off"></label>
             <label class="field"><span class="micro">نام فرستنده — الزامی</span><input id="shBy" placeholder="نام شما" maxlength="40" autocomplete="off"></label>
-            <label class="field"><span class="micro">فایل JSON پشتیبان</span><input type="file" id="shFile" accept="application/json,.json"></label>
+            <label class="field file-field"><span class="micro">فایل JSON پشتیبان</span>
+              <input type="file" id="shFile" accept="application/json,.json"></label>
             <button class="btn-cyan" id="shUpload" type="button">بارگذاری فایل</button>
             <div class="shared-limits">محدودیت‌ها: حجم حداکثر <b>۱ مگابایت</b> · حداکثر <b>۴۰ دوربین</b> در هر فایل · ساختار JSON باید آرایه یا شیء دارای <b>cameras</b> باشد · نام فرستنده و منطقه الزامی است.</div>
           </div>
@@ -1506,16 +1531,13 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
               </div>
               <p class="note" style="margin:0 0 12px">در حالت مهمان فقط مشاهدهٔ نقشه و فهرست، ثبت حداکثر ۴ دوربین ساده و <b>خروجی پشتیبان</b> ممکن است. برای گفتگو با کاربران، ادغام فایل‌های مشترک و حذف/ویرایش، وارد حساب شوید.</p>
               <button class="btn-primary" id="btnOpenAuth" style="width:100%">ورود / ساخت حساب با ایمیل</button>
-              <div class="shared-limits" id="acctGuestNote">ورود با ایمیل و کد تأیید ۸ رقمی از طریق Supabase انجام می‌شود.</div>
+              <div class="shared-limits" id="acctGuestNote">ورود با ایمیل، کد تأیید ۸ رقمی و ذخیرهٔ پروفایل از طریق Supabase انجام می‌شود.</div>
             </div>
           </div>
 
           <!-- حالت واردشده -->
           <div id="acctUser" class="hidden">
-            <div class="acct-tabs" role="tablist" aria-label="بخش‌های حساب">
-              <button type="button" class="auth-tab on" data-acct="profile" role="tab" aria-selected="true">ویرایش اطلاعات</button>
-              <button type="button" class="auth-tab" data-acct="chat" role="tab" aria-selected="false">گفتگوها (چت)</button>
-            </div>
+            <!-- سوییچر «پروفایل / چت» موقتاً غیرفعال است (CHAT_ENABLED = false) -->
 
             <div id="acctProfile">
               <details class="acard" open id="secInfo">
@@ -1577,8 +1599,9 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
               </details>
             </div>
 
-          <div class="panel hidden" id="acctChat">
-            <div class="panel-h"><span class="num mono">B</span><h3>گفتگوها (چت)</h3></div>
+          <!-- گفتگو موقتاً از دسترس خارج است؛ کد آن با پرچم CHAT_ENABLED خاموش شده -->
+          <div class="panel hidden" id="acctChat" aria-hidden="true">
+            <div class="panel-h"><span class="num mono">B</span><h3>گفتگوها (به‌زودی)</h3></div>
             <div class="chat-bar">
               <button class="btn-ghost small" id="btnHood" type="button">گفتگوی منطقه</button>
               <button class="btn-ghost small" id="btnNewGroup" type="button">+ گروه جدید</button>
@@ -1762,12 +1785,52 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 
    revoke all on function public.create_group_room(text, text[]) from public;
    grant execute on function public.create_group_room(text, text[]) to authenticated;
+
+   -- ─── «دوربین‌های دیگران»: فایل‌های اشتراکی ───────────────────────
+   create storage bucket if not exists backups (public = false, file_size_limit = 1048576, allowed_mime_types = array['application/json']);
+   create table if not exists public.shared_backups (
+     id uuid primary key,
+     owner_id uuid not null references auth.users on delete cascade,
+     owner_name text,
+     region text not null,
+     description text,
+     filename text,
+     camera_count int default 0,
+     size_bytes int default 0,
+     file_path text not null,
+     created_at timestamptz default now()
+   );
+   create index if not exists shared_backups_created_idx on public.shared_backups (created_at desc);
+   create index if not exists shared_backups_region_idx  on public.shared_backups (region);
+   alter table public.shared_backups enable row level security;
+   grant select on public.shared_backups to authenticated;
+   grant insert, update, delete on public.shared_backups to authenticated;
+   drop policy if exists "sb_read"   on public.shared_backups;
+   create policy "sb_read"   on public.shared_backups for select to authenticated using (true);
+   drop policy if exists "sb_write"  on public.shared_backups;
+   create policy "sb_write"  on public.shared_backups for insert to authenticated with check (auth.uid() = owner_id);
+   drop policy if exists "sb_update" on public.shared_backups;
+   create policy "sb_update" on public.shared_backups for update to authenticated using (auth.uid() = owner_id);
+   drop policy if exists "sb_delete" on public.shared_backups;
+   create policy "sb_delete" on public.shared_backups for delete to authenticated using (auth.uid() = owner_id);
+   -- دسترسی Storage: هر کاربر فقط داخل پوشهٔ خودش می‌نویسد و همهٔ کاربران ورودی‌ها را می‌خوانند
+   drop policy if exists "backups_read" on storage.objects;
+   create policy "backups_read"  on storage.objects for select to authenticated using (bucket_id = 'backups');
+   drop policy if exists "backups_write" on storage.objects;
+   create policy "backups_write" on storage.objects for insert to authenticated with check (bucket_id = 'backups' and (storage.foldername(name))[1] = auth.uid()::text);
+   drop policy if exists "backups_remove" on storage.objects;
+    create policy "backups_remove" on storage.objects for delete to authenticated
+      using (bucket_id = 'backups' and (owner = auth.uid() or (storage.foldername(name))[1] = auth.uid()::text));
+    -- یادداشت: نام ستون‌های shared_backups دقیقاً با کد JS یکی است:
+    -- owner_id, owner_name, region, description, filename, camera_count, size_bytes, file_path, created_at
    ════════════════════════════════════════════════════════════════ */
 /* پروژهٔ واقعی دیدبان — در Supabase Dashboard: Settings ← API
    • Public URL  → مقدار زیر
    • Api key / publishable key (sb_publishable_...) یا anon JWT → در SUPABASE_ANON_KEY بگذارید.
      تا وقتی مقدار شامل «YOUR_» باشد، hasSupabaseConfig() نادرست می‌شود و برنامه آگاهانه
      به حالت محلی (mock) می‌رود؛ با گذاشتن کلید واقعی، ورود OTP و گفتگو فعال می‌شود. */
+/* پرچم قابلیت‌ها — گفتگو موقتاً خاموش است (بخش ۵ نسخهٔ ۰٫۹٫۲) */
+const CHAT_ENABLED = false;
 const SUPABASE_URL = "https://pkbjmqagzvkdfkzfacow.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_hMsdK0KiXoGJiVeyX0PmKg_pKtlazRs"; // مثلاً sb_publishable_XXXXXXXXXXXXXXXXXXXXXX
 let sb = null;
@@ -1842,7 +1905,8 @@ let selType = null, selFov = null;
 let lastPos = null;        // آخرین خوانش GPS همین نشست
 let fText = "", fType = "all";
 let fSort = "new", fFlag = null;      // مرتب‌سازی و فیلتر کیفیت فهرست
-const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+/* تولید شناسهٔ داخلی (دوربین/اعلان/فایل) — نام جدا از شناسهٔ کاربر احراز هویت‌شده */
+const makeUid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
 /* ── متن: نرمال‌سازی برای جستجو ────────────────────── */
 function normText(s){
   return toLatinDigits(s == null ? "" : s)
@@ -1855,7 +1919,7 @@ const validPos = c => !!c && isFinite(c.lat) && isFinite(c.lng) && Math.abs(c.la
 function norm(c){
   if(!c || typeof c !== "object") return null;
   const o = {
-    id: String(c.id || uid()),
+    id: String(c.id || makeUid()),
     code: typeof c.code === "string" ? c.code.trim() : "",
     title: String(c.title || "بدون عنوان").slice(0,120),
     type: TYPE_KEYS.includes(c.type) ? c.type : "",   // "" = انتخاب نشده / نامشخص
@@ -1875,7 +1939,7 @@ const fmtCode = n => "CAM-" + String(n).padStart(2, "0");
 function ensureIntegrity(list){
   let changed = false;
   const ids = new Set();
-  list.forEach(c => { if(!c.id || ids.has(c.id)){ c.id = uid(); changed = true; } ids.add(c.id); });
+  list.forEach(c => { if(!c.id || ids.has(c.id)){ c.id = makeUid(); changed = true; } ids.add(c.id); });
   const used = new Set(), missing = [];
   list.forEach(c => {
     const n = codeNum(c.code);
@@ -1929,12 +1993,28 @@ function toast(msg, ms){
   toastT = setTimeout(() => t.classList.remove("show"), ms || Math.min(7000, 2300 + msg.length * 38));
 }
 /* ── اعلان‌های روی نقشه ────────────────────────────── */
+/* ── اعلان‌های ایمن روی نقشه ──
+   هر مقدار وارد شده پیش از درج در DOM کامل فرار (escape) می‌شود و تنها برچسب‌های
+   سادهٔ مجاز (<b> <strong> <em> <code> <br>) بازگردانی می‌شوند؛ پس هیچ صفت، اسکریپت
+   یا تگ دیگری نمی‌تواند از متن داینامیک رد شود. شناسه و کلاس هم پاک‌سازی می‌شوند.
+   همهٔ فراخوانی‌های پیشین که esc() را به‌کار می‌برند همچنان امن‌اند. */
+const NOTICE_TAGS = ["b","strong","em","code","br"];
+function noticeSafe(html){
+  let out = esc(html == null ? "" : String(html));                 // نخست هر چیز خنثی می‌شود
+  return out.replace(/&lt;(\/?)\s*(b|strong|em|code|br)\s*\/?&gt;/gi, (m, close, tag) => {
+    const t = String(tag).toLowerCase();
+    return NOTICE_TAGS.indexOf(t) >= 0 ? "<" + close + t + ">" : "";
+  });
+}
+const safeId = v => String(v == null ? "n" : v).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40) || "n";
+const safeCls = v => String(v || "").trim().split(/\s+/).filter(t => t === "warn" || t === "err").join(" ");
 function notice(id, html, kind, persist){
-  let el = document.getElementById("n_"+id);
+  const nid = safeId(id), cls = safeCls(kind);
+  let el = document.getElementById("n_"+nid);
   if(!el){
     el = document.createElement("div");
-    el.className = "notice" + (kind ? " " + kind : "");
-    el.id = "n_"+id;
+    el.className = "notice" + (cls ? " " + cls : "");
+    el.id = "n_"+nid;
     const x = document.createElement("button");
     x.type = "button";
     x.textContent = "بستن";
@@ -1942,12 +2022,14 @@ function notice(id, html, kind, persist){
     el.appendChild(document.createElement("span"));
     el.appendChild(x);
     $("#notices").appendChild(el);
+  } else if(cls && el.className.indexOf(cls) === -1){
+    el.className = "notice " + cls;
   }
-  el.firstChild.innerHTML = html;
+  el.firstChild.innerHTML = noticeSafe(html);
   if(persist === false) setTimeout(() => el.remove(), 6000);
   return el;
 }
-const dropNotice = id => { const e = document.getElementById("n_"+id); if(e) e.remove(); };
+const dropNotice = id => { const e = document.getElementById("n_"+safeId(id)); if(e) e.remove(); };
 /* اعلان همراه دکمهٔ یک‌ضربه‌ای (مثلاً بازگشت به نقشهٔ خیابان) */
 function noticeWithAction(id, html, kind, label, onAction){
   const el = notice(id, html, kind);
@@ -2025,7 +2107,7 @@ document.addEventListener("keydown", e => {
 /* ── نقشه ──────────────────────────────────────────── */
 /* زوم بیشینهٔ کاشی واقعی تصویر ماهواره‌ای Esri؛ بالاتر از این، لیفلت کاشی‌ها را دیجیتالی بزرگ می‌کند
    تا پیام «نقشه در این محدوده موجود نیست» ظاهر نشود. */
-const SAT_MAX_ZOOM = 10;
+const SAT_MAX_ZOOM = 17;
 const MAP_MAX_ZOOM = 19;
 /* لایهٔ ماهواره‌ای نخست: Google Satellite — بدون کلید و با کیفیت بالا */
 const gsat = L.tileLayer("https://mt{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}",
@@ -2290,7 +2372,7 @@ function runGeocode(){
   clearTimeout(addrTimer); addrTimer = null;
   const job = addrPending; addrPending = null;
   if(!job || addrTouched) return;
-  const wait = 1300 - (Date.now() - addrLastAt);            // سقف درخواست Nominatim (حداکثر ۱٫۳ ثانیه یک‌بار)
+  const wait = 1300 - (Date.now() - addrLastAt);            // سقف درخواست‌ها (حداکثر ۱٫۳ ثانیه یک‌بار)
   if(wait > 0){ addrPending = job; addrTimer = setTimeout(runGeocode, wait); return; }
   if(addrCtrl){ try{ addrCtrl.abort(); }catch(e){} addrCtrl = null; }   // لغو درخواست قبلی
   addrLastAt = Date.now();
@@ -2864,7 +2946,7 @@ $("#btnSubmit").addEventListener("click", () => {
     cancelEdit();
   } else {
     code = nextCode();
-    cameras.unshift({ id:uid(), code, title, address, type:selType, fov:selFov || "", lat:num6(c.lat), lng:num6(c.lng), at:Date.now() });
+    cameras.unshift({ id:makeUid(), code, title, address, type:selType, fov:selFov || "", lat:num6(c.lat), lng:num6(c.lng), at:Date.now() });
     if(quick){
       // ثبت سریع/پیاپی: پین و مختصات روی نقشه می‌ماند؛ فقط فیلدهای توصیفی پاک می‌شوند
       $("#inTitle").value = ""; selType = null; selFov = null;      // فقط عنوان، نوع و زاویه دید پاک می‌شود
@@ -3114,7 +3196,7 @@ const stamp = () => new Date().toISOString().slice(0,10);
 $("#btnExportJson").addEventListener("click", () => {
   if(!cameras.length){ toast("داده‌ای برای خروجی گرفتن وجود ندارد."); return; }
   download(`cctv-backup-${stamp()}.json`, "application/json;charset=utf-8",
-    JSON.stringify({ app:"دیدبان", version:10, appVersion:"0.9.1", home:{ city:HOME_NAME, lat:HOME.lat, lng:HOME.lng }, exported:new Date().toISOString(), cameras }, null, 2));
+    JSON.stringify({ app:"دیدبان", version:11, appVersion:"0.9.2", home:{ city:HOME_NAME, lat:HOME.lat, lng:HOME.lng }, exported:new Date().toISOString(), cameras }, null, 2));
   try{ localStorage.setItem("cctv_last_export_v1", String(Date.now())); }catch(e){}
   toast("فایل JSON ذخیره شد.");
 });
@@ -3225,10 +3307,67 @@ function shClearPreview(){
   if(shPreview){ try{ map.removeLayer(shPreview); }catch(e){} shPreview = null; }
   const bar = $("#previewBar"); if(bar) bar.classList.remove("show");
 }
+/* ── «دوربین‌های دیگران»: Supabase (جدول shared_backups + باکت backups) با بازگشت محلی ── */
+const SH_TABLE = "shared_backups", SH_BUCKET = "backups";
+let shRemote = [], shSyncing = false;
+const shCamCache = new Map();
+const shRemoteReady = () => !!(sb && hasSupabaseConfig() && session && session.mode === "user" && session.sbId);
+function readShared(){ const v = readJSON(SHARED_KEY, []); return Array.isArray(v) ? v : []; }
+async function shLoadRemote(){
+  if(!shRemoteReady() || shSyncing) return;
+  shSyncing = true;
+  try{
+    const { data, error } = await sb.from(SH_TABLE)
+      .select("id, owner_id, owner_name, region, description, filename, camera_count, size_bytes, file_path, created_at")
+      .order("created_at", { ascending:false }).limit(50);
+    if(error){
+      console.error("shLoadRemote:", error);
+      toast("خواندن فایل‌های اشتراکی ناموفق بود: " + faErr(error.message || "") + " (فهرست محلی نشان داده می‌شود)");
+      return;
+    }
+    shRemote = (data || []).map(r => ({
+      id:r.id, remote:true, owner:r.owner_id, path:r.file_path, filename:r.filename,
+      region:r.region || "بدون منطقه", desc:r.description || "", by:r.owner_name || "کاربر",
+      count:+r.camera_count || 0, size:+r.size_bytes || 0,
+      at:r.created_at ? new Date(r.created_at).getTime() : Date.now()
+    }));
+  }catch(e){
+    console.error("shLoadRemote:", e);
+    toast("خطا در دریافت فایل‌های اشتراکی: " + ((e && e.message) || "نامشخص"));
+  }
+  finally{ shSyncing = false; }
+}
+/* دوربین‌های یک فایل: محلی ← کش ← دانلود از Storage */
+async function shGetCams(it){
+  if(Array.isArray(it.cameras) && it.cameras.length) return it.cameras;
+  if(shCamCache.has(it.id)) return shCamCache.get(it.id);
+  if(!it.remote || !shRemoteReady() || !it.path){
+    if(it.remote && !it.path){ toast("مسیر فایل در رکورد اشتراکی ثبت نشده است."); }
+    return [];
+  }
+  try{
+    const { data, error } = await sb.storage.from(SH_BUCKET).download(it.path);
+    if(error || !data){
+      console.error("shGetCams download:", error || "empty body", it.path);
+      toast("دریافت فایل از باکت «backups» ناموفق بود. " + ((error && error.message) || ""));
+      return [];
+    }
+    const text = await data.text();
+    const parsed = parseBackup(text);
+    shCamCache.set(it.id, parsed.items);
+    return parsed.items;
+  }catch(e){
+    console.error("shGetCams parse:", e, it.path);
+    toast("محتوای فایل معتبر نیست یا ساختار دوربین‌ها خوانده نشد.");
+    return [];
+  }
+}
+async function shSync(){ await shLoadRemote(); renderShared(); }
 function renderShared(){
   const box = $("#sharedList"), sel = ddGet("shRegionFilter"), sortEl = ddGet("shSort"), search = $("#shSearch");
   if(!box || !sel || !sortEl || !search) return;
-  const all = readShared();
+  const local = readShared().map(x => Object.assign({ remote:false }, x));
+  const all = shRemote.concat(local);
   const cur = sel.value || "all";
   const regions = [];
   all.forEach(i => { if(i.region && regions.indexOf(i.region) === -1) regions.push(i.region); });
@@ -3247,23 +3386,29 @@ function renderShared(){
   else if(sort === "region") items.sort((a,b) => String(a.region).localeCompare(String(b.region), "fa"));
   else items.sort((a,b) => b.at - a.at);
   if(!items.length){
-    box.innerHTML = `<div class="shared-empty">${all.length ? "فایلی با این جستجو/فیلتر پیدا نشد." : "هنوز فایل اشتراکی ثبت نشده است. فایل JSON پشتیبان یک کاربر دیگر را بارگذاری کنید."}</div>`;
+    box.innerHTML = `<div class="shared-empty">${all.length ? "فایلی با این جستجو/فیلتر پیدا نشد."
+      : (shRemoteReady() ? "هنوز فایلی در فضای اشتراکی نیست. اولین فایل را بارگذاری کنید." : "هنوز فایل اشتراکی ثبت نشده است. فایل JSON پشتیبان یک کاربر دیگر را بارگذاری کنید (بدون Supabase فقط روی همین دستگاه).")}</div>`;
     return;
   }
-  box.innerHTML = items.map(it => `<div class="shared-item" data-sh="${esc(it.id)}">
-    <h4>${esc(it.region)}</h4>
-    <div class="shared-meta">فرستنده: ${esc(it.by || "—")} · ${fa((it.cameras || []).length)} دوربین · ${esc(fmtDate(it.at))}<br>${esc(it.desc || "بدون توضیح")}</div>
-    <div class="shared-acts">
-      <button class="act primary" data-shact="view">مشاهده</button>
-      <button class="act" data-shact="merge">ادغام</button>
-      <button class="act" data-shact="dl">دانلود</button>
-      <button class="act danger" data-shact="del">حذف</button>
-    </div>
-  </div>`).join("");
+  box.innerHTML = items.map(it => {
+    const n = it.count || (it.cameras ? it.cameras.length : 0);
+    const mine = !it.remote || (session && it.owner === session.sbId);
+    return `<div class="shared-item" data-sh="${esc(it.id)}" data-remote="${it.remote ? 1 : 0}">
+      <h4>${esc(it.region)} <span class="sh-flag${it.remote ? "" : " local"}">${it.remote ? "اشتراکی" : "محلی"}</span></h4>
+      <div class="shared-meta">فرستنده: ${esc(it.by || "—")} · ${fa(n)} دوربین · ${esc(fmtDate(it.at))}${it.filename ? " · " + esc(it.filename) : ""}<br>${esc(it.desc || "بدون توضیح")}</div>
+      <div class="shared-acts">
+        <button class="act primary" data-shact="view">مشاهده</button>
+        <button class="act" data-shact="merge">ادغام</button>
+        <button class="act" data-shact="dl">دانلود</button>
+        ${mine ? `<button class="act danger" data-shact="del">حذف</button>` : ""}
+      </div>
+    </div>`;
+  }).join("");
 }
-function readShared(){ const v = readJSON(SHARED_KEY, []); return Array.isArray(v) ? v : []; }
 async function shMerge(it){
-  const incoming = (it.cameras || []).map(norm).filter(validPos);
+  const cams = await shGetCams(it);
+  if(!cams.length){ toast("درخواست فایل ناموفق بود یا فایل دوربین معتبری ندارد."); return; }
+  const incoming = cams.map(norm).filter(validPos);
   if(!incoming.length){ toast("این فایل دوربین معتبری ندارد."); return; }
   const plan = mergeLists(cameras, incoming);
   if(!plan.fresh.length){ toast("همهٔ موارد تکراری بود؛ چیزی اضافه نشد."); return; }
@@ -3274,10 +3419,11 @@ async function shMerge(it){
   switchView("list");
   toast(`${fa(plan.fresh.length)} دوربین ادغام شد؛ ${fa(plan.dups)} مورد تکراری نادیده گرفته شد.`);
 }
-function shPreview7(it){
+async function shPreview7(it){
   shClearPreview();
-  const cams = (it.cameras || []).map(norm).filter(validPos);
-  if(!cams.length){ toast("این فایل دوربین معتبری ندارد."); return; }
+  const raw = await shGetCams(it);
+  const cams = (raw || []).map(norm).filter(validPos);
+  if(!cams.length){ toast("این فایل دوربین معتبری ندارد یا دریافت آن ممکن نشد."); return; }
   shPreview = L.layerGroup().addTo(map);
   cams.forEach(c => {
     const t = typeInfo(c.type);
@@ -3316,13 +3462,35 @@ $("#shUpload").addEventListener("click", () => {
     catch(e){ return toast("ساختار JSON درست نیست (باید آرایه یا دارای cameras باشد)."); }
     if(parsed.items.length > SH_MAX_CAMS) return toast(`حداکثر ${fa(SH_MAX_CAMS)} دوربین در هر فایل مجاز است.`);
     if(!parsed.items.length) return toast("هیچ دوربین معتبری در فایل نبود.");
+    const localId = makeUid();
     const list = readShared();
-    list.unshift({ id:uid(), region, desc, by, at:Date.now(), size:f.size, cameras:parsed.items });
+    list.unshift({ id:localId, region, desc, by, at:Date.now(), size:f.size, filename:f.name, cameras:parsed.items });
     writeJSON(SHARED_KEY, list);
     $("#shFile").value = ""; $("#shDesc").value = "";
     renderShared();
     pushNotif({ title:"فایل اشتراکی تازه", body:region + " — " + fa(parsed.items.length) + " دوربین بارگذاری شد." });
-    toast(`${fa(parsed.items.length)} دوربین بارگذاری شد.`);
+    /* انتشار در Supabase: آپلود فایل در backups/{userId}/... + درج ردیف shared_backups */
+    if(shRemoteReady()){
+      const btn = $("#shUpload"), oldT = btn.textContent;
+      btn.disabled = true; btn.textContent = "در حال انتشار…";
+      const uid2 = String(session.sbId);
+      const safe = String(f.name || "backup.json").replace(/[^\w.\-]+/g, "_").slice(-70);
+      const path = `${uid2}/${Date.now()}-${safe}`;
+      const blob = new Blob([JSON.stringify({ app:"دیدبان", region, desc, by, exported:new Date().toISOString(), cameras:parsed.items })],
+        { type:"application/json;charset=utf-8" });
+      sb.storage.from(SH_BUCKET).upload(path, blob, { contentType:"application/json", upsert:false }).then(async up => {
+        if(up && up.error){ toast("فایل در فضای اشتراکی بارگذاری نشد (محلی ماند). جزئیات: " + up.error.message); return; }
+        const row = { id:localId, owner_id:uid2, owner_name:by, region, description:desc, filename:f.name,
+                      camera_count:parsed.items.length, size_bytes:f.size, file_path:path };
+        const ins = await sb.from(SH_TABLE).insert(row);
+        if(ins.error) toast("فایل آپلود شد اما ثبت مشخصات خطا داد. جزئیات: " + ins.error.message);
+        else toast(`${fa(parsed.items.length)} دوربین بارگذاری و در فضای اشتراکی منتشر شد.`);
+        await shLoadRemote(); renderShared();
+      }).catch(err => toast("انتشار اشتراکی ناموفق بود (محلی ماند). " + ((err && err.message) || "")))
+        .finally(() => { btn.disabled = false; btn.textContent = oldT; });
+      return;
+    }
+    toast(`${fa(parsed.items.length)} دوربین بارگذاری شد (محلی).`);
   };
   rd.onerror = () => toast("خواندن فایل ممکن نشد.");
   rd.readAsText(f, "utf-8");
@@ -3334,24 +3502,40 @@ $("#sharedList").addEventListener("click", async e => {
   const b = e.target.closest("[data-shact]");
   if(!b) return;
   const holder = b.closest("[data-sh]");
-  const it = holder ? readShared().find(x => x.id === holder.getAttribute("data-sh")) : null;
+  if(!holder) return;
+  const sid = holder.getAttribute("data-sh");
+  const local = readShared().find(x => x.id === sid);
+  const remote = shRemote.find(x => x.id === sid);
+  const it = local || remote;
   if(!it) return;
   if(isGuest()){ guestBlock("مدیریت فایل اشتراکی"); return; }
   const act = b.dataset.shact;
   if(act === "view") shPreview7(it);
   else if(act === "merge") shMerge(it);
-  else if(act === "dl") download(`shared-${stamp()}.json`, "application/json;charset=utf-8",
-    JSON.stringify({ app:"دیدبان — اشتراکی", region:it.region, by:it.by, desc:it.desc,
-                     exported:new Date().toISOString(), cameras:it.cameras }, null, 2));
+  else if(act === "dl"){
+    const cams = await shGetCams(it);
+    if(!cams.length){ toast("محتوای فایل در دسترس نیست."); return; }
+    download(`shared-${stamp()}.json`, "application/json;charset=utf-8",
+      JSON.stringify({ app:"دیدبان — اشتراکی", region:it.region, by:it.by, desc:it.desc,
+                       exported:new Date().toISOString(), cameras:cams }, null, 2));
+    toast("فایل دانلود شد.");
+  }
   else if(act === "del"){
     const ok = await askModal({ icon:"trash", tone:"danger", title:"حذف فایل اشتراکی",
-      message:`فایل «${it.region}» از فهرست حذف شود؟ فقط همین رکورد محلی پاک می‌شود.`,
+      message:`فایل «${it.region}» حذف شود؟` + (it.remote ? " رکورد و فایل آن از فضای اشتراکی هم پاک می‌شود." : " فقط همین رکورد محلی پاک می‌شود."),
       actions:[{label:"بله، حذف شود", value:true, kind:"danger"},
                {label:"انصراف", value:false, kind:"ghost", autofocus:true}],
       cancelValue:false });
     if(!ok) return;
-    writeJSON(SHARED_KEY, readShared().filter(x => x.id !== it.id));
-    renderShared();
+    writeJSON(SHARED_KEY, readShared().filter(x => x.id !== it.id));          // محلی
+    if(it.remote && shRemoteReady()){                                          // اشتراکی
+      try{
+        await sb.from(SH_TABLE).delete().eq("id", it.id);
+        if(it.path) await sb.storage.from(SH_BUCKET).remove([it.path]);
+      }catch(e){ toast("رکورد محلی حذف شد؛ حذف اشتراکی ناموفق بود."); }
+    }
+    shCamCache.delete(it.id);
+    await shSync();
     toast("حذف شد.");
   }
 });
@@ -3392,7 +3576,7 @@ function switchView(name){
   });
   if(name === "map") setTimeout(() => map.invalidateSize({animate:false}), 60);
   if(name === "list") renderList();
-  if(name === "backup") renderStats();
+  if(name === "backup"){ renderStats(); if(!isGuest()) shSync(); }
   if(name === "account") renderAccount();
   moveIndicator();                 // هم‌زمانی نشانگر با تب فعال
   window.scrollTo(0,0);
@@ -3620,11 +3804,14 @@ let authForgot = false;                    // جریان دومرحله‌ای �
 let authSignupVerify = false;              // ثبت‌نام با گذرواژه → تأیید کد ۸ رقمی (type:"signup")
 let authBusy = false;                      // جلوگیری از ارسال دوبارهٔ فرم با کلیک پیاپی
 let authOtpSent = false;                   // آیا کد این مرحله پیش‌تر ارسال شده (جلوگیری از ارسال دوباره)
+let authVerifyType = "signup";             // نوع تأیید: signup | email | recovery (یک فراخوانی در هر تلاش)
+let authVerifying = false;                 // قفل ضدکلیک پیاپی روی بررسی کد
 let pendingAuthEmail = "";                 // ایمیلی که در انتظار تأیید کد ثبت‌نام است
 let pendingCode = null;
 /* انصراف/پاک‌سازی حالت تأیید ثبت‌نام — هر جا حالت عوض می‌شود صدا زده می‌شود */
 function resetSignupVerify(){
   authSignupVerify = false; authOtpSent = false; pendingAuthEmail = "";
+  authVerifyType = "signup";
   pendingCode = null;
   const box = $("#authOtpBox"); if(box) box.classList.add("hidden");
 }
@@ -3760,7 +3947,7 @@ function doAuthSubmit(){
     if(!pendingCode){ pendingAuthEmail = email; authSignupVerify = true;
       return authErr("اطلاعات ثبت‌نام کامل است؛ حالا دکمهٔ «دریافت کد تأیید» را بزنید تا کد ۸ رقمی نمایش داده شود."); }
     if(cleanOtp(code).length !== OTP_LEN) return authErr("کد تأیید باید دقیقاً ۸ رقم باشد.");
-    if(code !== pendingCode) return authErr("کد تأیید ۸ رقمی نادرست است.");
+    if(cleanOtp(code) !== pendingCode) return authErr("کد تأیید ۸ رقمی نادرست است.");
     if(users[user]) return authErr("این نام کاربری قبلاً ثبت شده است.");
     users[user] = { email, pass, at:Date.now() };
     writeJSON(USERS_KEY, users);
@@ -3919,9 +4106,11 @@ function otpRelease(label){
 async function sendOtp(){
   const b = $("#btnSendOtp"); if(!b) return;
   if(otpBusy || b.disabled) return;                // کلیک پیاپی → درخواست تکراری نمی‌فرستد
-  /* در حالت تأیید ثبت‌نام، کد باید به همان ایمیلِ pendingAuthEmail برود */
-  const email = pendingAuthEmail || $("#authEmail").value.trim() || $("#authUser").value.trim();
+  /* در حالت تأیید ثبت‌نام، pendingAuthEmail باید با همان چیزی باشد که کاربر همین حالا نوشته */
+  const typed = $("#authEmail").value.trim() || $("#authUser").value.trim();
+  const email = (authSignupVerify && typed) ? typed : (pendingAuthEmail || typed);
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ authErr("برای دریافت کد، ایمیل معتبر وارد کنید."); return; }
+  if(authSignupVerify) pendingAuthEmail = cleanMail(email);   // هم‌گام‌سازی دقیق پیش از ارسال
   authErr("");
   otpBusy = true; b.disabled = true; b.classList.add("busy"); b.textContent = "در حال ارسال…";
   if(!hasSupabaseConfig() || !sb){                 // بدون بک‌اند → جریان محلی/آزمایشی
@@ -3944,19 +4133,29 @@ async function sendOtp(){
 $("#btnSendOtp").addEventListener("click", sendOtp);
 /* ── ورود/ثبت‌نام با Supabase Auth ──────────────────── */
 async function saveProfile(uid2, username, display){
-  if(!sb || !uid2) return;
+  if(!sb || !uid2) return false;
   try{
-    const { error } = await sb.from("profiles").upsert(
+    const { data, error } = await sb.from("profiles").upsert(
       { id:uid2, username, display_name: display || username },
       { onConflict:"id" });
     if(error && (String(error.code) === "23505" || /duplicate|unique/i.test(error.message || ""))){
       authErr("این نام کاربری قبلاً گرفته شده؛ نام دیگری انتخاب کنید.");
+      toast("این نام کاربری قبلاً گرفته شده است.");
       return false;
     }
     if(error) throw error;
-    if(session){ session.username = username; session.name = display || username; writeJSON(AUTH_KEY, session); }
+    /* فقط پس از موفقیت، کش و حالت محلی تازه می‌شود */
+    if(session){ session.username = (data && data.username) || username;
+                 session.name = (data && data.display_name) || display || username;
+                 writeJSON(AUTH_KEY, session); }
+    cacheProfile({ username:session && session.username, display_name:session && session.name, at:Date.now() });
     return true;
-  }catch(e){ return true; }                       // خطا در پروفایل مانع ورود نمی‌شود
+  }catch(e){
+    console.error("saveProfile:", e);
+    toast("ذخیرهٔ پروفایل در سرور ناموفق بود؛ اتصال را بررسی و دوباره تلاش کنید. " + ((e && e.message) || ""));
+    authErr("ذخیرهٔ پروفایل در سرور انجام نشد (این نام در همین مرورگر نگه داشته نشده است).");
+    return false;                                 // هرگز موفقیت کاذب گزارش نمی‌شود
+  }
 }
 async function doAuthSubmitSB(){
   authErr("");
@@ -4006,15 +4205,40 @@ async function doAuthSubmitSB(){
       if(!isMail(email)) return authErr("ایمیل معتبر وارد کنید (مثلاً ali@example.com).");
       if(pass.length < 6) return authErr("گذرواژه باید دست‌کم ۶ نویسه باشد.");
 
-      /* الف) اگر در حالت تأیید هستیم و کد وارد شده، همین‌جا تأیید کن (دکمهٔ اصلی دوباره signUp نمی‌کند)
-         تأیید حساب تازه‌ساخته با type:"signup" و در صورت لازم بازگشت به type:"email" */
+      /* الف) حالت تأیید کد ثبت‌نام: یک فراخوانی verifyOtp با نوع درست.
+         نه signUp دوباره اجرا می‌شود، نه ارسال مجدد کد؛ پس از موفقیت از getSession()
+         تأیید می‌گیریم و پروفایل را از دیتابیس آبریزی (hydrate) می‌کنیم. */
       if(authSignupVerify){
-        const target = pendingAuthEmail || cleanMail(email);
-        if(cleanOtp(code).length !== OTP_LEN) return authErr("کد ۸ رقمی ارسال‌شده را وارد کنید؛ برای کد تازه دکمهٔ «دریافت کد تأیید» را بزنید.");
-        let v = await verifyEmailOtp(target, code, "signup");
-        if(v.error) v = await verifyEmailOtp(target, code, "email");
-        if(v.error) return authErr(faErr(v.error.message));
-        return applyAuthSession(v.data, target, user);
+        /* هم‌گام‌سازی سخت با ورودی ایمیل پیش از هر فراخوانی */
+        const typedMail = cleanMail($("#authEmail").value.trim() || email);
+        if(isMail(typedMail)) pendingAuthEmail = typedMail;
+        const target = pendingAuthEmail || typedMail;
+        if(!isMail(target)) return authErr("ایمیل معتبر وارد کنید تا کد تأیید بررسی شود.");
+        if(cleanOtp(code).length !== OTP_LEN) return authErr("کد ۸ رقمی ارسال‌شده را وارد کنید؛ اگر کد نرسید دکمهٔ «دریافت کد تأیید» را بزنید.");
+        if(authVerifying) return;                                     // کلیک پیاپی → درخواست تکراری نه
+        authVerifying = true;
+        let v;
+        try{ v = await verifyEmailOtp(target, code, authVerifyType); }  // یک‌بار: signup یا email
+        finally{ authVerifying = false; }
+        if(v.error){
+          /* حالت تأیید حفظ می‌شود؛ هرگز در همین مسیر signInWithOtp دوباره صدا زده نمی‌شود */
+          console.error("verifyOtp(signup):", v.error);
+          if(/invalid|expired|not found|security|rate/i.test(v.error.message || "")){
+            toast("کد ۸ رقمی معتبر نیست یا منقضی شده است.");
+            return authErr("کد ثبت‌نام معتبر نیست یا منقضی شده؛ دوباره کد را وارد کنید یا با «دریافت کد تأیید» کد تازه بگیرید.");
+          }
+          toast("بررسی کد ناموفق بود.");
+          return authErr(faErr(v.error.message));
+        }
+        let confirmed = v.data;
+        try{
+          const { data:sc } = await sb.auth.getSession();              // تأیید نشست از منبع اصلی
+          if(sc && sc.session) confirmed = { session: sc.session, user: sc.session.user || (v.data && v.data.user) };
+        }catch(e){ /* همان دادهٔ verifyOtp کافی است */ }
+        resetSignupVerify();
+        await applyAuthSession(confirmed, target, user);
+        hydrateProfile();                                             // پروفایل از دیتابیس
+        return true;
       }
 
       /* ب) ثبت‌نام با گذرواژه */
@@ -4034,6 +4258,7 @@ async function doAuthSubmitSB(){
          را طبق قالب ایمیل می‌فرستد و کاربر فقط با دکمهٔ «دریافت کد تأیید» درخواست کد تازه می‌دهد. */
       pendingAuthEmail = cleanMail(email);
       authSignupVerify = true;
+      authVerifyType = "signup";
       authOtpSent = false;
       pendingCode = null;
       const fc = $("#authCode"); if(fc){ fc.focus({ preventScroll:true }); }
@@ -4066,7 +4291,7 @@ async function doAuthSubmitSB(){
         // ایمیل تأییدنشده: حالت «ورود با کد» را نشان می‌دهیم و کاربر خودش کد را درخواست می‌کند
         // (در این مسیر عمداً signInWithOtp خودکار اجرا نمی‌شود)
         authOtpOnly = true; setAuthMode("login");
-        pendingAuthEmail = mail;
+        pendingAuthEmail = mail; authVerifyType = "email";
         const b = $("#btnSendOtp"); if(b){ b.textContent = "دریافت کد تأیید ایمیل"; }
         return authErr("ایمیل شما هنوز تأیید نشده است؛ دکمهٔ «دریافت کد تأیید ایمیل» را بزنید تا کد ۸ رقمی ارسال شود.");
       }
@@ -4117,16 +4342,68 @@ function wireSupabaseAuth(){
                   sbId: snap.user.id, username: uname };
       writeJSON(AUTH_KEY, session);
       pendingCode = null; authSignupVerify = false;
-      hideGate(); applyPermissions(); renderAccount(); renderStats();
+      hideGate(); applyPermissions(); renderAccount(); renderStats(); hydrateProfile();
     }
     if(event === "TOKEN_REFRESHED" || event === "USER_UPDATED"){ renderAccount(); }
   });
 }
-function applySession(){
+async function applySession(){
   session = readSession();
   setAuthMode("login");
   if(session) hideGate(); else showGate();
   applyPermissions();
+  renderAccount();                  // پیش‌نمایش فوری از کش محلی
+  try{ await hydrateProfile(); }    // سپس مقدار واقعی دیتابیس (بدون بازنویسی با پیش‌فرض خالی)
+  catch(e){ console.error("hydrateProfile:", e); }
+  applyPermissions(); renderAccount(); renderStats();
+}
+/* ── ماندگاری پروفایل ──
+   PROFILE_KEY محلی، hydrateProfile پس از getSession() دیتابیس را می‌خواند و
+   هرگز مقدار تازهٔ دیتابیس را با پیش‌فرض قدیمی محلی جایگزین نمی‌کند. */
+const PROFILE_KEY = "didban_profile_v1";
+let profileSaving = false;
+function cacheProfile(p){ try{ localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); }catch(e){} }
+function readProfileCache(){ try{ const v = JSON.parse(localStorage.getItem(PROFILE_KEY)); return v && typeof v === "object" ? v : null; }catch(e){ return null; } }
+let hydrating = false;
+async function hydrateProfile(){
+  if(hydrating) return null;
+  if(!sb || !hasSupabaseConfig()) {
+    const c = readProfileCache();
+    if(c && session && session.mode === "user"){ session.username = c.username || session.username;
+      session.name = c.display_name || c.username || session.name; writeJSON(AUTH_KEY, session); renderAccount(); }
+    return null;
+  }
+  hydrating = true;
+  try{
+    const { data } = await sb.auth.getSession();
+    const s = data && data.session;
+    if(!s || !s.user) return null;                     // نشست نداشتیم → محلی می‌ماند
+    const uid = String(s.user.id);
+    if(!session || session.mode !== "user") session = { mode:"user", name:"", email:s.user.email || "", sbId:uid, username:"" };
+    session.sbId = uid;
+    if(s.user.email) session.email = s.user.email;
+    const { data:row, error } = await sb.from("profiles")
+      .select("username, display_name, avatar_url").eq("id", uid).maybeSingle();
+    if(error){                          // خطای خواندن → وضعیت محلی دست‌نخورده می‌ماند
+      console.error("hydrateProfile read:", error);
+      return null;
+    }
+    if(!row){
+      /* هنوز ردیفی نیست: از متادیتای احراز هویت استفاده کن، نه پیش‌فرض خالی */
+      const meta = s.user.user_metadata || {};
+      if(meta.username) session.username = String(meta.username);
+      if(meta.display_name || meta.username) session.name = String(meta.display_name || meta.username);
+      writeJSON(AUTH_KEY, session); renderAccount(); return null;
+    }
+    session.username = row.username || session.username || "";
+    session.name = row.display_name || row.username || session.name || "";
+    session.avatar = row.avatar_url || "";
+    writeJSON(AUTH_KEY, session);
+    cacheProfile({ username:session.username, display_name:row.display_name || "", avatar_url:row.avatar_url || "", at:Date.now() });
+    renderAccount(); renderStats();
+    return session;
+  }catch(e){ return null; }
+  finally{ hydrating = false; }
 }
 /* ── نمای حساب ─────────────────────────────────────── */
 function renderAccount(){
@@ -4170,7 +4447,7 @@ $("#btnRefreshAcct").addEventListener("click", () => {
   b.style.transform = "rotate(360deg)";
   setTimeout(() => { b.style.transform = ""; }, 420);
   renderStats(); renderAccount(); renderList(); renderMarkers();
-  if(chatReady()){ chatLoadRooms(); if(chatSel) chatLoadMsgs(); }
+  if(CHAT_ENABLED && chatReady()){ chatLoadRooms(); if(chatSel) chatLoadMsgs(); }
   checkVersion();
   toast("داده‌های همین نشست تازه شد.");
 });
@@ -4181,12 +4458,14 @@ $$("[data-acct]").forEach(b => b.addEventListener("click", () => {
   const p = $("#acctProfile"), c = $("#acctChat");
   if(p) p.classList.toggle("hidden", k !== "profile");
   if(c) c.classList.toggle("hidden", k !== "chat");
-  if(k === "chat"){ chatLoadRooms(); chatSubscribe(); }
+  if(k === "chat" && CHAT_ENABLED){ chatLoadRooms(); chatSubscribe(); }
 }));
 /* ذخیرهٔ پروفایل — فقط ستون‌های مجاز، با نشست معتبر و پیام فارسی دقیق */
 $("#btnSaveProfile").addEventListener("click", async () => {
-  const u = $("#pfUsername").value.trim().replace(/\s+/g, "_").toLowerCase();
-  const d = $("#pfDisplay").value.trim().slice(0, 48);
+  if(profileSaving) return;                            // جلوگیری از ذخیرهٔ دوباره با کلیک پیاپی
+  profileSaving = true;
+  let u = $("#pfUsername").value.trim().replace(/\s+/g, "_").toLowerCase();
+  let d = $("#pfDisplay").value.trim().slice(0, 48);
   if(!/^[a-z0-9_]{3,32}$/.test(u)){ toast("نام کاربری: فقط حروف انگلیسی، عدد و _ (حداقل ۳ نویسه)."); return; }
   const btn = $("#btnSaveProfile"); const old = btn.textContent; btn.disabled = true; btn.textContent = "در حال ذخیره…";
   try{
@@ -4198,13 +4477,16 @@ $("#btnSaveProfile").addEventListener("click", async () => {
         if(au) uid = String(au);
         if(!au){ toast("نشست احراز هویت یافت نشد؛ دوباره وارد شوید."); return; }
       }catch(e){ toast("بررسی نشست ممکن نشد؛ اتصال را بررسی و دوباره تلاش کنید."); return; }
-      const payload = { id:uid, username:u, display_name: d || u };   // فقط ستون‌های مجاز
-      let error = null;
+      /* upsert روی public.profiles با کلید id = user.id — فقط ستون‌های مجاز */
+      const payload = { id:uid, username:u, display_name: d || u };
+      let error = null, saved = null;
       try{
-        const { data:exists } = await sb.from("profiles").select("id").eq("id", uid).maybeSingle();
-        if(exists) ({ error } = await sb.from("profiles").update({ username:u, display_name: d || u }).eq("id", uid));
-        else ({ error } = await sb.from("profiles").insert(payload));
+        const r = await sb.from("profiles").upsert(payload, { onConflict:"id" }).select("username, display_name, avatar_url").maybeSingle();
+        error = r.error; saved = r.data;
       }catch(e){ error = { message:(e && e.message) || "network", code:"CLIENT" }; }
+      if(!error && saved){                             // تأیید خواندن پس از نوشتن
+        u = saved.username || u; d = (saved.display_name || d) || u;
+      }
       if(error){
         const code = String(error.code || ""), msg = String(error.message || error.msg || "");
         if(code === "23505" || /duplicate|unique|already exists/i.test(msg)){
@@ -4222,14 +4504,17 @@ $("#btnSaveProfile").addEventListener("click", async () => {
     }
     if(!session) session = { mode:"user", name:(d || u), email:"", username:u };
     session.username = u; session.name = d || u; writeJSON(AUTH_KEY, session);
+    cacheProfile({ username:u, display_name:d, at:Date.now() });   // کش محلی هم هم‌زمان تازه می‌شود
     renderAccount(); renderStats();
     toast("پروفایل ذخیره شد.");
-  } finally { btn.disabled = false; btn.textContent = old; }
+  } finally { btn.disabled = false; btn.textContent = old; profileSaving = false; }
 });
-/* ── گفتگوی همسایگان (گروه + پیام مستقیم) ───────────── */
+/* ── گفتگو (موقتاً غیرفعال — CHAT_ENABLED = false) ──────
+   همهٔ مسیرهای چت، اشتراک Realtime و پایش دوره‌ای پشت این پرچم خاموش‌اند؛
+   کد برای فعال‌سازی دوباره در نسخه‌های بعدی نگه داشته شده است. */
 let chatKind = "group", chatSel = null, chatRooms = [], chatMsgs = [];
 let chatSub = null, chatPoll = null, chatUnread = {};
-const chatReady = () => !!(sb && hasSupabaseConfig() && session && session.mode === "user" && session.sbId);
+const chatReady = () => CHAT_ENABLED && !!(sb && hasSupabaseConfig() && session && session.mode === "user" && session.sbId);
 function chatEmpty(el, txt){ const e = $(el); if(e) e.innerHTML = `<div class="chat-empty">${txt}</div>`; }
 async function chatLoadRooms(){
   const list = $("#chatRooms"); if(!list) return;
@@ -4363,15 +4648,15 @@ async function chatStartDm(){
   toast("گفتگوی مستقیم ساخته شد.");
 }
 /* ── کشف کاربر (فقط username/display_name — هرگز ایمیل) ── */
-async function chatOpenDmWith(uid, uname){
-  if(uid === session.sbId){ toast("این نام مربوط به خود شماست."); return; }
+async function chatOpenDmWith(peerUid, uname){
+  if(peerUid === session.sbId){ toast("این نام مربوط به خود شماست."); return; }
   try{
     const { data:mine } = await sb.from("room_members").select("room_id, rooms(id,type)").eq("user_id", session.sbId);
     const existing = (mine || []).map(m => m.rooms).filter(r => r && r.type === "dm");
     for(const r of existing){
       const { data:cnt } = await sb.from("room_members").select("user_id").eq("room_id", r.id);
       const ids = (cnt || []).map(x => x.user_id).sort();
-      if(ids.length === 2 && ids.indexOf(uid) >= 0){
+      if(ids.length === 2 && ids.indexOf(peerUid) >= 0){
         chatKind = "dm"; const kd = ddGet("chatKind"); if(kd) kd.value = "dm";
         await chatLoadRooms(); await chatOpen(r.id);
         toast("گفتگو با «" + uname + "» باز شد.");
@@ -4383,7 +4668,7 @@ async function chatOpenDmWith(uid, uname){
   if(error){ toast("خطای ساخت گفتگو: " + faErr(error.message)); return; }
   const { error:e2 } = await sb.from("room_members").insert([
     { room_id:room.id, user_id:session.sbId, role:"admin" },
-    { room_id:room.id, user_id:uid, role:"member" }
+    { room_id:room.id, user_id:peerUid, role:"member" }
   ]);
   if(e2){ toast("عضو اضافه نشد (محدودیت دسترسی). جزئیات: " + faErr(e2.message)); return; }
   chatKind = "dm"; const kd2 = ddGet("chatKind"); if(kd2) kd2.value = "dm";
@@ -4434,7 +4719,7 @@ async function chatOpenHood(){
   toast("وارد «گفتگوی منطقه» شدید.");
 }
 function chatSubscribe(){
-  if(!chatReady()) return;
+  if(!CHAT_ENABLED || !chatReady()) return;          // چت خاموش → هیچ اشتراک Realtime‌ای ساخته نمی‌شود
   if(chatSub && typeof chatSub.unsubscribe === "function"){ try{ chatSub.unsubscribe(); }catch(e){} chatSub = null; }
   if(chatPoll){ clearInterval(chatPoll); chatPoll = null; }
   if(sb.channel && sb.removeChannel){
@@ -4500,13 +4785,13 @@ $("#chatUserResults").addEventListener("click", e => {
 ddInit($("#chatKind"), v => { chatKind = v || "group"; chatSel = null; chatLoadRooms(); });
 /* ── اعلان‌های یکپارچه + نسخه + سرویس‌ورکر ─────────── */
 const NOTIF_KEY = "didban_notif_v1";
-const APP_VERSION = 10;
+const APP_VERSION = 11;
 let notifs = [];
 function loadNotifs(){ try{ const v = JSON.parse(localStorage.getItem(NOTIF_KEY)); notifs = Array.isArray(v) ? v : []; }catch(e){ notifs = []; } }
 function saveNotifs(){ try{ localStorage.setItem(NOTIF_KEY, JSON.stringify(notifs.slice(0, 40))); }catch(e){} }
 const unreadCount = () => notifs.filter(n => !n.read).length;
 function pushNotif(n){
-  notifs.unshift(Object.assign({ id:uid(), at:Date.now(), read:false }, n));
+  notifs.unshift(Object.assign({ id:makeUid(), at:Date.now(), read:false }, n));
   notifs = notifs.slice(0, 40);
   saveNotifs(); renderNotifs();
 }
@@ -4552,7 +4837,7 @@ $("#notifList").addEventListener("click", e => {
   if(go){
     const rid = go.getAttribute("data-ngoto");
     const p = $("#acctNotif"); if(p) p.classList.add("hidden");
-    const tab = document.querySelector('[data-acct="chat"]'); if(tab) tab.click();
+    const tab = CHAT_ENABLED ? document.querySelector('[data-acct="chat"]') : null; if(tab) tab.click();
     setTimeout(() => chatOpen(rid), 80);
     markAllRead();
     return;
@@ -4678,7 +4963,7 @@ renderNotifs();
 checkVersion();
 setupSW();
 applyTheme(theme, false);
-applySession();
+Promise.resolve(applySession()).catch(() => {});
 renderAccount();
 moveIndicator();
 syncCompass();
