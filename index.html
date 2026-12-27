@@ -763,6 +763,18 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
   padding:10px 11px;font-size:15px;font-weight:600;outline:none;color:var(--ink)}
 .chat-input input:focus{border-color:var(--orange)}
 .chat-empty{font-size:12.5px;font-weight:700;color:var(--ink2);text-align:center;padding:22px 8px;line-height:1.9}
+/* جست‌وجوی کاربر در گفتگو — فقط نام کاربری/نمایشی، هرگز ایمیل */
+.chat-find{display:flex;gap:7px;align-items:center;margin-bottom:8px}
+.chat-find input{flex:1;min-width:0;background:var(--elev);border:1.5px solid var(--line);border-radius:8px;
+  padding:9px 10px;font-size:14px;font-weight:600;outline:none;color:var(--ink)}
+.chat-find input:focus{border-color:var(--orange)}
+.chat-results{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+.chat-results:empty{display:none}
+.chat-user{display:flex;align-items:center;gap:8px;background:var(--paper);border:1px solid var(--line);
+  border-radius:8px;padding:7px 9px;font-size:12.5px;font-weight:700;color:var(--ink)}
+.chat-user .cu-id{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-user .cu-id small{display:block;font-size:10.5px;color:var(--ink2);font-weight:700}
+.chat-user .act{flex:0 0 auto;min-height:34px;padding:6px 10px;font-size:11.5px}
 /* ─── زنگ اعلان و نقطهٔ تب ─── */
 .bell{position:relative;width:40px;height:40px;border-radius:10px;background:var(--card);border:1.5px solid var(--ink);
   display:grid;place-items:center;color:var(--ink);flex:0 0 auto;transition:transform .16s,background .16s}
@@ -1568,6 +1580,7 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
           <div class="panel hidden" id="acctChat">
             <div class="panel-h"><span class="num mono">B</span><h3>گفتگوها (چت)</h3></div>
             <div class="chat-bar">
+              <button class="btn-ghost small" id="btnHood" type="button">گفتگوی منطقه</button>
               <button class="btn-ghost small" id="btnNewGroup" type="button">+ گروه جدید</button>
               <button class="btn-ghost small" id="btnNewDm" type="button">+ پیام مستقیم</button>
               <div class="dd dd-sm" id="chatKind" data-value="group" role="listbox" aria-label="نوع گفتگو">
@@ -1581,6 +1594,12 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
                 </div>
               </div>
             </div>
+            <!-- جست‌وجوی کاربر (فقط نام کاربری/نام نمایشی — بدون ایمیل) -->
+            <div class="chat-find">
+              <input id="chatUserSearch" placeholder="جست‌وجوی کاربر: نام کاربری یا نام نمایشی…" maxlength="40" autocomplete="off" aria-label="جست‌وجوی کاربر">
+              <button class="btn-ghost small" id="btnChatSearch" type="button">جست‌وجو</button>
+            </div>
+            <div class="chat-results" id="chatUserResults" aria-live="polite"></div>
             <div class="chat-split">
               <div class="chat-list" id="chatRooms" role="list"></div>
               <div class="chat-pane">
@@ -1593,10 +1612,9 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
             </div>
           </div>
 
-            <!-- کارت آخرین: اقدامات حساب — جدا و آرام -->
+            <!-- کارت آخرین: اقدامات حساب — جدا و آرام (ابزار پشتیبان فقط در تب «پشتیبان») -->
             <div class="acct-actions">
               <button class="btn-ghost warn-ghost" id="btnLogout2" type="button">خروج از حساب</button>
-              <button class="btn-ghost" id="btnExportFromAcct" type="button">خروجی JSON پشتیبان</button>
             </div>
         </div><!-- /acctUser -->
         </div><!-- /acct-wrap -->
@@ -2007,7 +2025,7 @@ document.addEventListener("keydown", e => {
 /* ── نقشه ──────────────────────────────────────────── */
 /* زوم بیشینهٔ کاشی واقعی تصویر ماهواره‌ای Esri؛ بالاتر از این، لیفلت کاشی‌ها را دیجیتالی بزرگ می‌کند
    تا پیام «نقشه در این محدوده موجود نیست» ظاهر نشود. */
-const SAT_MAX_ZOOM = 17;
+const SAT_MAX_ZOOM = 10;
 const MAP_MAX_ZOOM = 19;
 /* لایهٔ ماهواره‌ای نخست: Google Satellite — بدون کلید و با کیفیت بالا */
 const gsat = L.tileLayer("https://mt{s}.google.com/vt/lyrs=s&x={x}&y={y}&z={z}",
@@ -2184,35 +2202,68 @@ function addrStatus(txt, kind){
   el.textContent = txt || "";
   el.className = "addr-status" + (kind ? " " + kind : "");
 }
-/* نرمال‌سازی پاسخ سه منبع رایگان: Nominatim / Photon / BigDataCloud */
+/* ── ژئوکد معکوس چندمنبعی (بدون کلید) ──
+   ترتیب: BigDataCloud (آزاد، سریع) ← Photon (مبتنی بر OSM) ← Nominatim (آخرین راه، accept-language=fa).
+   خروجی فارسی نرمال و در حافظه + localStorage با کلید مختصات گرد (±۱۱ متر) کش می‌شود. */
+const GEO_CACHE_KEY = "didban_geo_v1";
+const GEO_ROUND = 4;
+const geoMem = new Map();
+function geoKey(lat, lng){ return (+lat).toFixed(GEO_ROUND) + "," + (+lng).toFixed(GEO_ROUND); }
+function geoRead(key){
+  if(geoMem.has(key)) return geoMem.get(key);
+  try{
+    const all = JSON.parse(localStorage.getItem(GEO_CACHE_KEY) || "{}");
+    if(all && typeof all[key] === "string"){ geoMem.set(key, all[key]); return all[key]; }
+  }catch(e){}
+  return "";
+}
+function geoWrite(key, val){
+  geoMem.set(key, val);
+  try{
+    const all = JSON.parse(localStorage.getItem(GEO_CACHE_KEY) || "{}") || {};
+    all[key] = val;
+    const keys = Object.keys(all);
+    if(keys.length > 220){ keys.slice(0, keys.length - 220).forEach(k => { delete all[k]; }); }
+    localStorage.setItem(GEO_CACHE_KEY, JSON.stringify(all));
+  }catch(e){}
+}
+/* نرمال‌سازی فارسی: ویرگول تمیز، حذف تکراری/خالی، ترتیب بزرگ→کوچک */
+function geoClean(s){
+  return String(s || "").replace(/[،,;؛|]+/g, " ").replace(/\s+/g, " ").trim();
+}
 function geoParts(r){
   if(!r) return {};
-  if(r.address) return r.address;                                  // Nominatim
-  if(r.properties){                                                // Photon
+  if(typeof r.countryName === "string" || r.locality || r.principalSubdivision){   // BigDataCloud
+    return { country:r.countryName, state:r.principalSubdivision,
+             county:r.city || r.administrativeSubdivision, city:r.locality,
+             suburb:r.localitySubdivision || r.neighbourhood,
+             road:r.streetName || r.street, house_number:r.houseNumber };
+  }
+  if(r.properties){                                                                // Photon
     const p = r.properties;
     return { country:p.country, state:p.state, county:p.county || p.district,
-             city:p.city || p.locality, suburb:p.district || p.locality,
+             city:p.city || p.locality, suburb:p.district || p.suburb || p.locality,
              road:p.street || p.name, house_number:p.housenumber };
   }
-  return { country:r.countryName, state:r.principalSubdivision,    // BigDataCloud
-           county:r.administrativeSubdivision, city:r.locality,
-           suburb:r.localitySubdivision, road:r.streetName, house_number:r.houseNumber };
+  if(r.address) return r.address;                                                  // Nominatim (آخرین راه)
+  return {};
 }
-/* قالب ایرانی: بزرگ به کوچک — کشور ← استان ← شهرستان ← شهر/محدوده ← خیابان و پلاک */
+/* قالب ایرانی: کشور ← استان ← شهرستان ← شهر/محدوده ← خیابان و پلاک */
 function fmtAddr(r){
   if(!r) return "";
   const a = geoParts(r);
-  const street = [a.road || a.pedestrian || a.footway, a.house_number].filter(Boolean).join(" ");
+  const no = a.house_number ? String(a.house_number).trim() : "";
+  const road = geoClean(a.road || a.pedestrian || a.footway || a.street);
+  const street = [road, no && ("پلاک " + no)].filter(Boolean).join("، ");
   const parts = [a.country, a.state || a.region, a.county || a.state_district,
                  a.city || a.town || a.village || a.municipality,
                  a.suburb || a.neighbourhood || a.quarter || a.city_district || a.hamlet,
-                 street || a.locality || a.place];
+                 street || a.locality || a.place].map(geoClean).filter(Boolean);
   const out = [];
-  parts.forEach(p => { const s = String(p || "").replace(/\s+/g, " ").trim();
-    if(s && out.indexOf(s) === -1) out.push(s); });
+  parts.forEach(p => { if(p && out.indexOf(p) === -1) out.push(p); });
   if(out.length) return out.join("، ");
   const dn = r.display_name || r.label || "";
-  return String(dn).split(",").map(s => s.trim()).filter(Boolean).slice(0, 5).join("، ");
+  return String(dn).split(",").map(geoClean).filter(Boolean).slice(0, 5).join("، ");
 }
 function resetAddr(){
   clearTimeout(addrTimer); addrTimer = null; addrPending = null;
@@ -2246,12 +2297,22 @@ function runGeocode(){
   addrForLL = { lat:job.lat, lng:job.lng };
   const ctrl = window.AbortController ? new AbortController() : null;
   addrCtrl = ctrl;
+  const gk = geoKey(job.lat, job.lng);
+  const hit = geoRead(gk);                       // کش: کلیک تکراری → بدون درخواست شبکه
+  if(hit){
+    if(!addrTouched && draft && num6(draft.lat) === num6(job.lat) && num6(draft.lng) === num6(job.lng)){
+      $("#inAddr").value = hit; addrStatus("نشانی از حافظه — آزادانه ویرایش کنید.", "ok");
+    }
+    addrForLL = { lat:job.lat, lng:job.lng };
+    if(addrCtrl === ctrl) addrCtrl = null;
+    return;
+  }
   addrStatus("در حال خواندن نشانی…");
-  /* زنجیرهٔ منابع رایگان: Nominatim (نخست) ← Photon ← BigDataCloud — بدون کلید API */
+  /* ترتیب تازه: BigDataCloud ← Photon ← Nominatim (آخرین راه، accept-language=fa) — بدون کلید */
   const sources = [
-    { name:"Nominatim", url:"https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=fa&lat=" + job.lat + "&lon=" + job.lng },
+    { name:"BigDataCloud", url:"https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=" + job.lat + "&longitude=" + job.lng + "&localityLanguage=fa" },
     { name:"Photon", url:"https://photon.komoot.io/reverse/?lat=" + job.lat + "&lon=" + job.lng + "&lang=fa" },
-    { name:"BigDataCloud", url:"https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=" + job.lat + "&longitude=" + job.lng + "&localityLanguage=fa" }
+    { name:"Nominatim", url:"https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=fa&lat=" + job.lat + "&lon=" + job.lng }
   ];
   const fetchOne = src => fetch(src.url, { signal: ctrl ? ctrl.signal : undefined, headers:{ "Accept":"application/json" } })
     .then(r => { if(!r.ok) throw new Error("http"); return r.json(); })
@@ -2265,7 +2326,7 @@ function runGeocode(){
     .then(res => {
       if(addrTouched || !draft) return;
       if(num6(draft.lat) !== num6(job.lat) || num6(draft.lng) !== num6(job.lng)) return;  // پین جابه‌جا شده
-      if(res.text){ $("#inAddr").value = res.text; addrStatus("نشانی از " + res.src.name + " — آزادانه ویرایش کنید.", "ok"); }
+      if(res.text){ geoWrite(gk, res.text); $("#inAddr").value = res.text; addrStatus("نشانی از " + res.src.name + " — آزادانه ویرایش کنید.", "ok"); }
       else addrStatus("برای این نقطه نشانی پیدا نشد؛ دستی بنویسید.", "warn");
     })
     .catch(err => {
@@ -3888,7 +3949,7 @@ async function saveProfile(uid2, username, display){
     const { error } = await sb.from("profiles").upsert(
       { id:uid2, username, display_name: display || username },
       { onConflict:"id" });
-    if(error && /duplicate|unique/i.test(error.message)){
+    if(error && (String(error.code) === "23505" || /duplicate|unique/i.test(error.message || ""))){
       authErr("این نام کاربری قبلاً گرفته شده؛ نام دیگری انتخاب کنید.");
       return false;
     }
@@ -3979,26 +4040,39 @@ async function doAuthSubmitSB(){
       return authErr("حساب ساخته شد؛ کد ۸ رقمی تأیید به ایمیل شما ارسال می‌شود. کد را وارد و دوباره «ساخت حساب» را بزنید — اگر کد نرسید، با دکمهٔ «دریافت کد تأیید» کد تازه بگیرید.");
     }
     if(authOtpOnly){
-      if(!isMail(email)) return authErr("ایمیل معتبر وارد کنید.");
+      if(!isMail(email)) return authErr("برای «ورود با کد تأیید» ایمیل معتبر وارد کنید.");
       if(cleanOtp(code).length !== OTP_LEN) return authErr("کد تأیید باید دقیقاً ۸ رقم باشد.");
       const v = await verifyEmailOtp(email, code, "email");
-      if(v.error) return authErr(faErr(v.error.message));
+      if(v.error) return authErr("خطای کد تأیید: " + faErr(v.error.message));
       return applyAuthSession(v.data, email, null);
     }
-    if(!isMail(email) && !isMail(user)) return authErr("برای ورود با Supabase، ایمیل وارد کنید.");
-    const mail = isMail(email) ? email : user;
+    /* ── ورود با گذرواژه (مسیر جدا از کد تأیید) ──
+       ایمیل مستقیم می‌پذیرد؛ نام کاربری فقط اگر در همین مرورگر به ایمیل نگاشته شده باشد. */
+    let mail = "";
+    if(isMail(email)) mail = cleanMail(email);
+    else if(isMail(user)) mail = cleanMail(user);
+    else if(String(user || "").trim()){
+      const lu = String(user).trim().toLowerCase();
+      const users = readJSON(USERS_KEY, {});
+      const key = Object.keys(users).find(k => String(k).toLowerCase() === lu);
+      if(key && users[key] && isMail(users[key].email || "")) mail = cleanMail(users[key].email);
+      else return authErr("نام کاربری به‌تنهایی برای ورود با گذرواژه کافی نیست؛ ایمیل حساب را وارد کنید (نام کاربری فقط برای گفتگوست). «ورود با کد تأیید» جداگانه فعال است.");
+    }
+    else return authErr("برای ورود با گذرواژه، ایمیل حساب را وارد کنید.");
     if(pass.length < 6) return authErr("گذرواژه باید دست‌کم ۶ نویسه باشد.");
-    const { data, error } = await sb.auth.signInWithPassword({ email: cleanMail(mail), password:pass });
+    const { data, error } = await sb.auth.signInWithPassword({ email: mail, password:pass });
     if(error){
       if(/Email not confirmed/i.test(error.message)){
         // ایمیل تأییدنشده: حالت «ورود با کد» را نشان می‌دهیم و کاربر خودش کد را درخواست می‌کند
         // (در این مسیر عمداً signInWithOtp خودکار اجرا نمی‌شود)
         authOtpOnly = true; setAuthMode("login");
-        pendingAuthEmail = cleanMail(mail);
+        pendingAuthEmail = mail;
         const b = $("#btnSendOtp"); if(b){ b.textContent = "دریافت کد تأیید ایمیل"; }
         return authErr("ایمیل شما هنوز تأیید نشده است؛ دکمهٔ «دریافت کد تأیید ایمیل» را بزنید تا کد ۸ رقمی ارسال شود.");
       }
-      return authErr(faErr(error.message));
+      if(/Invalid login credentials|invalid login|wrong password|incorrect/i.test(error.message))
+        return authErr("خطای ورود با گذرواژه: ایمیل یا گذرواژه نادرست است. برای ورود بدون گذرواژه از «ورود با کد تأیید» استفاده کنید.");
+      return authErr("خطای ورود با گذرواژه: " + faErr(error.message));
     }
     if(!(data && data.session)) return authErr("نشست دریافت نشد؛ لطفاً با کد ۸ رقمی وارد شوید.");
     const meta = data && data.user ? data.user.user_metadata : null;
@@ -4008,13 +4082,20 @@ async function doAuthSubmitSB(){
 async function ensureProfile(id, uname){
   if(!sb || !id) return;
   try{
-    const { data } = await sb.from("profiles").select("username, display_name").eq("id", id).maybeSingle();
-    if(!data){
-      const { data:alt } = await sb.from("profiles").select("username").eq("username", uname).maybeSingle();
-      const finalName = alt ? uname + "-" + String(Date.now()).slice(-4) : uname;
-      await sb.from("profiles").upsert({ id, username:finalName, display_name:finalName }, { onConflict:"id" });
-      if(session){ session.username = finalName; }
-    } else if(session){ session.username = data.username; session.name = data.display_name || data.username; writeJSON(AUTH_KEY, session); }
+    const { data, error } = await sb.from("profiles")
+      .select("username, display_name, avatar_url").eq("id", String(id)).maybeSingle();
+    if(error) return;                                  // خواندن ناموفق → ورود را نمی‌شکند
+    if(data){
+      if(session){ session.username = data.username; session.name = data.display_name || data.username;
+                   session.avatar = data.avatar_url || ""; writeJSON(AUTH_KEY, session); }
+      return;
+    }
+    /* نخستین ورود: فقط ستون‌های مجاز، با insert (نه upsert) تا RLS ساده بماند */
+    const { data:alt } = await sb.from("profiles").select("username").eq("username", uname).maybeSingle();
+    const finalName = alt ? String(uname) + "-" + String(Date.now()).slice(-4) : uname;
+    const { error:ie } = await sb.from("profiles").insert({ id:String(id), username:finalName, display_name:finalName });
+    if(ie && String(ie.code) === "23505") return;      // تکراری — بعداً از تب «حساب» اصلاح می‌شود
+    if(session){ session.username = finalName; session.name = finalName; writeJSON(AUTH_KEY, session); }
   }catch(e){ /* بدون پروفایل هم ورود معتبر است */ }
 }
 /* همگام‌سازی نشست با Supabase */
@@ -4093,7 +4174,6 @@ $("#btnRefreshAcct").addEventListener("click", () => {
   checkVersion();
   toast("داده‌های همین نشست تازه شد.");
 });
-$("#btnExportFromAcct").addEventListener("click", () => { const b = $("#btnExportJson"); if(b) b.click(); });
 $("#btnLogout2").addEventListener("click", () => { const b = $("#btnLogout"); if(b) b.click(); });
 $$("[data-acct]").forEach(b => b.addEventListener("click", () => {
   const k = b.dataset.acct;
@@ -4103,16 +4183,44 @@ $$("[data-acct]").forEach(b => b.addEventListener("click", () => {
   if(c) c.classList.toggle("hidden", k !== "chat");
   if(k === "chat"){ chatLoadRooms(); chatSubscribe(); }
 }));
+/* ذخیرهٔ پروفایل — فقط ستون‌های مجاز، با نشست معتبر و پیام فارسی دقیق */
 $("#btnSaveProfile").addEventListener("click", async () => {
   const u = $("#pfUsername").value.trim().replace(/\s+/g, "_").toLowerCase();
-  const d = $("#pfDisplay").value.trim();
+  const d = $("#pfDisplay").value.trim().slice(0, 48);
   if(!/^[a-z0-9_]{3,32}$/.test(u)){ toast("نام کاربری: فقط حروف انگلیسی، عدد و _ (حداقل ۳ نویسه)."); return; }
   const btn = $("#btnSaveProfile"); const old = btn.textContent; btn.disabled = true; btn.textContent = "در حال ذخیره…";
   try{
-    if(sb && session && session.sbId){
-      const { error } = await sb.from("profiles").upsert({ id:session.sbId, username:u, display_name: d || u }, { onConflict:"id" });
-      if(error){ toast(faErr(error.message)); return; }
+    if(sb && hasSupabaseConfig()){
+      let uid = session && session.sbId ? String(session.sbId) : "";
+      try{
+        const { data:sess } = await sb.auth.getSession();
+        const au = sess && sess.session && sess.session.user ? sess.session.user.id : "";
+        if(au) uid = String(au);
+        if(!au){ toast("نشست احراز هویت یافت نشد؛ دوباره وارد شوید."); return; }
+      }catch(e){ toast("بررسی نشست ممکن نشد؛ اتصال را بررسی و دوباره تلاش کنید."); return; }
+      const payload = { id:uid, username:u, display_name: d || u };   // فقط ستون‌های مجاز
+      let error = null;
+      try{
+        const { data:exists } = await sb.from("profiles").select("id").eq("id", uid).maybeSingle();
+        if(exists) ({ error } = await sb.from("profiles").update({ username:u, display_name: d || u }).eq("id", uid));
+        else ({ error } = await sb.from("profiles").insert(payload));
+      }catch(e){ error = { message:(e && e.message) || "network", code:"CLIENT" }; }
+      if(error){
+        const code = String(error.code || ""), msg = String(error.message || error.msg || "");
+        if(code === "23505" || /duplicate|unique|already exists/i.test(msg)){
+          toast("این نام کاربری قبلاً گرفته شده؛ نام دیگری انتخاب کنید.");
+          return;
+        }
+        if(/permission denied|not allowed|42501|RLS|row-level|policy/i.test(msg + " " + code)){
+          toast("خطای دسترسی پروفایل (permission denied). اسکریپت SQL راهنما را در Supabase اجرا کنید. جزئیات: " + (msg || code));
+          return;
+        }
+        toast("خطای ذخیرهٔ پروفایل" + (code ? " (کد " + code + ")" : "") + ": " + (msg || faErr(msg)));
+        return;
+      }
+      session.sbId = uid;
     }
+    if(!session) session = { mode:"user", name:(d || u), email:"", username:u };
     session.username = u; session.name = d || u; writeJSON(AUTH_KEY, session);
     renderAccount(); renderStats();
     toast("پروفایل ذخیره شد.");
@@ -4254,6 +4362,77 @@ async function chatStartDm(){
   await chatLoadRooms(); await chatOpen(room.id);
   toast("گفتگوی مستقیم ساخته شد.");
 }
+/* ── کشف کاربر (فقط username/display_name — هرگز ایمیل) ── */
+async function chatOpenDmWith(uid, uname){
+  if(uid === session.sbId){ toast("این نام مربوط به خود شماست."); return; }
+  try{
+    const { data:mine } = await sb.from("room_members").select("room_id, rooms(id,type)").eq("user_id", session.sbId);
+    const existing = (mine || []).map(m => m.rooms).filter(r => r && r.type === "dm");
+    for(const r of existing){
+      const { data:cnt } = await sb.from("room_members").select("user_id").eq("room_id", r.id);
+      const ids = (cnt || []).map(x => x.user_id).sort();
+      if(ids.length === 2 && ids.indexOf(uid) >= 0){
+        chatKind = "dm"; const kd = ddGet("chatKind"); if(kd) kd.value = "dm";
+        await chatLoadRooms(); await chatOpen(r.id);
+        toast("گفتگو با «" + uname + "» باز شد.");
+        return;
+      }
+    }
+  }catch(e){}
+  const { data:room, error } = await sb.from("rooms").insert({ type:"dm", name:null, created_by:session.sbId }).select().single();
+  if(error){ toast("خطای ساخت گفتگو: " + faErr(error.message)); return; }
+  const { error:e2 } = await sb.from("room_members").insert([
+    { room_id:room.id, user_id:session.sbId, role:"admin" },
+    { room_id:room.id, user_id:uid, role:"member" }
+  ]);
+  if(e2){ toast("عضو اضافه نشد (محدودیت دسترسی). جزئیات: " + faErr(e2.message)); return; }
+  chatKind = "dm"; const kd2 = ddGet("chatKind"); if(kd2) kd2.value = "dm";
+  await chatLoadRooms(); await chatOpen(room.id);
+  toast("گفتگو با «" + uname + "» ساخته شد.");
+}
+async function chatSearchUsers(){
+  const box = $("#chatUserResults"); if(!box) return;
+  const q = String($("#chatUserSearch").value || "").trim().replace(/\s+/g, " ");
+  if(!chatReady()){ box.innerHTML = `<div class="chat-empty">برای جست‌وجو وارد حساب شوید.</div>`; return; }
+  if(q.length < 2){ box.innerHTML = `<div class="chat-empty">دست‌کم ۲ نویسه وارد کنید.</div>`; return; }
+  box.innerHTML = `<div class="chat-empty">در حال جست‌وجو…</div>`;
+  try{
+    const like = "%" + q.replace(/[%_]/g, "") + "%";
+    const { data, error } = await sb.from("profiles")
+      .select("id, username, display_name")           // عمداً بدون ایمیل
+      .or("username.ilike." + like + ",display_name.ilike." + like)
+      .neq("id", session.sbId).limit(8);
+    if(error) throw error;
+    if(!data || !data.length){ box.innerHTML = `<div class="chat-empty">کاربری پیدا نشد.</div>`; return; }
+    box.innerHTML = data.map(p => `<div class="chat-user" data-uid="${esc(p.id)}" data-un="${esc(p.username)}">
+      <span class="cu-id">${esc(p.username)}<small>${esc(p.display_name || "")}</small></span>
+      <button type="button" class="act" data-dm="1">پیام مستقیم</button>
+    </div>`).join("");
+  }catch(e){ box.innerHTML = `<div class="chat-empty">خطا در جست‌وجو.</div>`; }
+}
+/* گفتگوی منطقه: گروه مشترک «گفتگوی منطقه» — ساخت امن با RPC و بازگشت امن */
+async function chatOpenHood(){
+  if(!chatReady()){ toast("گفتگوی منطقه به ورود و اتصال نیاز دارد."); return; }
+  const NAME = "گفتگوی منطقه";
+  try{
+    const { data:mine } = await sb.from("room_members").select("room_id, rooms(id,type,name)").eq("user_id", session.sbId);
+    const hit = (mine || []).map(m => m.rooms).find(r => r && r.type === "group" && r.name === NAME);
+    if(hit){ chatKind = "group"; const k = ddGet("chatKind"); if(k) k.value = "group"; await chatLoadRooms(); await chatOpen(hit.id); return; }
+  }catch(e){}
+  let rid = null;
+  if(typeof sb.rpc === "function"){
+    try{ const r = await sb.rpc("create_group_room", { title:NAME, member_usernames:[] }); if(!r.error && r.data) rid = r.data; }catch(e){}
+  }
+  if(!rid){
+    const { data:room, error } = await sb.from("rooms").insert({ type:"group", name:NAME, created_by:session.sbId }).select().single();
+    if(error){ toast("خطای ساخت گفتگوی منطقه: " + faErr(error.message)); return; }
+    rid = room.id;
+    await sb.from("room_members").insert({ room_id:rid, user_id:session.sbId, role:"admin" });
+  }
+  chatKind = "group"; const k2 = ddGet("chatKind"); if(k2) k2.value = "group";
+  await chatLoadRooms(); await chatOpen(rid);
+  toast("وارد «گفتگوی منطقه» شدید.");
+}
 function chatSubscribe(){
   if(!chatReady()) return;
   if(chatSub && typeof chatSub.unsubscribe === "function"){ try{ chatSub.unsubscribe(); }catch(e){} chatSub = null; }
@@ -4309,6 +4488,15 @@ $("#btnSendMsg").addEventListener("click", chatSend);
 $("#chatText").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); chatSend(); } });
 $("#btnNewGroup").addEventListener("click", chatCreateGroup);
 $("#btnNewDm").addEventListener("click", chatStartDm);
+$("#btnHood").addEventListener("click", chatOpenHood);
+$("#btnChatSearch").addEventListener("click", chatSearchUsers);
+$("#chatUserSearch").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); chatSearchUsers(); } });
+$("#chatUserResults").addEventListener("click", e => {
+  const b = e.target.closest("[data-dm]");
+  if(!b) return;
+  const holder = b.closest("[data-uid]");
+  if(holder) chatOpenDmWith(holder.getAttribute("data-uid"), holder.getAttribute("data-un") || "کاربر");
+});
 ddInit($("#chatKind"), v => { chatKind = v || "group"; chatSel = null; chatLoadRooms(); });
 /* ── اعلان‌های یکپارچه + نسخه + سرویس‌ورکر ─────────── */
 const NOTIF_KEY = "didban_notif_v1";
