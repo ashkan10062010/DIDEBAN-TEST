@@ -1,13 +1,14 @@
 /* ═══════════════════════════════════════════════════════════════
    دیدبان — سرویس‌ورکر (نسخهٔ ۰٫۹٫۲ / version 11)
    • پوستهٔ برنامه در کش (بدون کشیدن version.json)
-   • version.json همیشه شبکه‌اول و بدون بازگشت به کش → بررسی نسخه دقیق
-   • به‌روزرسانی با جریان SKIP_WAITING ← رفرش صفحه
+   • version.json همیشه شبکه‌اول، بدون cache و بدون بازگشت به نسخهٔ کهنه
+     در خطای شبکه/آفلاین → پاسخ تمیز 503 JSON با بدنهٔ {"offline":true}
+   • به‌روزرسانی فقط با جریان SKIP_WAITING (بدون skipWaiting خودکار)
    • Web Push + notificationclick
    ═══════════════════════════════════════════════════════════════ */
 const CACHE = "didban-shell-v11";
 const APP_VERSION = 11;
-/* فقط پوستهٔ برنامه — version.json عمداً در اینجا نیست */
+/* فقط پوستهٔ برنامه — version.json عمداً در پیش‌ذخیره نیست */
 const SHELL = ["./", "./index.html"];
 
 self.addEventListener("install", event => {
@@ -38,6 +39,18 @@ self.addEventListener("message", event => {
   }
 });
 
+/* پاسخ تمیز JSON برای شرایط آفلاین — بدون خطای uncaught در کنسول */
+function offlineJSON(detail){
+  return new Response(JSON.stringify({ offline:true, error:"offline", detail: detail || "" }), {
+    status: 503,
+    statusText: "Service Unavailable",
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store, no-cache, must-revalidate"
+    }
+  });
+}
+
 self.addEventListener("fetch", event => {
   const req = event.request;
   if(req.method !== "GET") return;
@@ -51,9 +64,20 @@ self.addEventListener("fetch", event => {
   }
   if(/\/auth\/v1\/|\/rest\/v1\/|\/storage\/v1\/|\/realtime\//.test(url.pathname)) return;
 
-  /* version.json: شبکه‌اول، بدون cache و بدون بازگشت به نسخهٔ کهنه */
+  /* version.json: شبکه‌اول، بدون cache، بدون بازگشت به کش — و مدیریت تمیز خطا */
   if(/\/version\.json$/.test(url.pathname)){
-    event.respondWith(fetch(new Request(url.href, { cache:"no-store", headers:{ "Cache-Control":"no-cache" } })));
+    event.respondWith(
+      fetch(new Request(url.href, {
+        cache: "no-store",
+        headers: { "Cache-Control": "no-cache" }
+      })).then(res => {
+        if(!res) return offlineJSON("empty response");
+        return res;                       // پاسخ سرور (حتی ۴۰۴) بدون دست‌کاری برگردانده می‌شود
+      }).catch(err => {
+        console.warn("[sw] version.json network-first failed:", (err && err.message) || err);
+        return offlineJSON("network");    // آفلاین/DNS/تایم‌اوت → ۵۰۳ JSON به‌جای throw
+      })
+    );
     return;
   }
 
@@ -66,7 +90,7 @@ self.addEventListener("fetch", event => {
       }
       return res;
     }).catch(() =>
-      caches.match(req).then(m => m || caches.match("./index.html"))
+      caches.match(req).then(m => m || caches.match("./index.html") || offlineJSON("shell"))
     )
   );
 });
@@ -87,7 +111,7 @@ self.addEventListener("push", event => {
       tag: data.tag || "didban-push",
       renotify: true,
       data: data.data || { url:"./" }
-    })
+    }).catch(() => {})
   );
 });
 

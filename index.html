@@ -1832,7 +1832,7 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 /* پرچم قابلیت‌ها — گفتگو موقتاً خاموش است (بخش ۵ نسخهٔ ۰٫۹٫۲) */
 const CHAT_ENABLED = false;
 const SUPABASE_URL = "https://pkbjmqagzvkdfkzfacow.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_hMsdK0KiXoGJiVeyX0PmKg_pKtlazRs"; // مثلاً sb_publishable_XXXXXXXXXXXXXXXXXXXXXX
+const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY"; // مثلاً sb_publishable_XXXXXXXXXXXXXXXXXXXXXX
 let sb = null;
 /* تنها همان چیزی که باید درست باشد: کتابخانه، رشته‌های غیرخالی، پروتکل http(s)،
    طول کلید و باقی‌نماندن placeholder «YOUR_». هیچ دامنه/پیشوند کلیدی به‌صورت
@@ -1919,12 +1919,12 @@ const validPos = c => !!c && isFinite(c.lat) && isFinite(c.lng) && Math.abs(c.la
 function norm(c){
   if(!c || typeof c !== "object") return null;
   const o = {
-    id: String(c.id || makeUid()),
-    code: typeof c.code === "string" ? c.code.trim() : "",
-    title: String(c.title || "بدون عنوان").slice(0,120),
-    type: TYPE_KEYS.includes(c.type) ? c.type : "",   // "" = انتخاب نشده / نامشخص
-    fov: c.fov ? String(c.fov).slice(0,20) : "",
-    address: c.address ? String(c.address).slice(0,200) : "",   // نشانی متنی — رکوردهای قدیمی بدون آن هم سالم می‌مانند
+    id: String(c.id == null ? "" : c.id).trim().slice(0,64) || makeUid(),
+    code: typeof c.code === "string" ? c.code.trim().slice(0,20) : "",
+    title: String(c.title == null ? "" : c.title).trim().slice(0,120) || "بدون عنوان",
+    type: TYPE_KEYS.indexOf(String(c.type == null ? "" : c.type)) >= 0 ? String(c.type) : "",   // "" = انتخاب نشده / نامشخص
+    fov: c.fov ? String(c.fov).trim().slice(0,20) : "",
+    address: c.address ? String(c.address).trim().slice(0,200) : "",   // نشانی متنی — رکوردهای قدیمی بدون آن هم سالم می‌مانند
     lat: parseFloat(c.lat), lng: parseFloat(c.lng),
     at: +c.at || Date.now()
   };
@@ -2475,7 +2475,7 @@ function renderDraftFov(){
 }
 map.on("zoomend", () => { renderFov(); renderDraftFov(); });
 /* ── پین موقت ──────────────────────────────────────── */
-const draftColor = () => selType ? TYPES[selType].color : "#E4572E";
+const draftColor = () => typeInfo(selType).color;   // نوع نامعتبر/خالی → رنگ خنثی، بدون خطا
 const llToDraft = m => { const ll = m.getLatLng(); return { lat:num6(ll.lat), lng:num6(ll.lng) }; };
 function setDraft(lat, lng, moveMap){
   draft = { lat:num6(lat), lng:num6(lng) };
@@ -2884,12 +2884,20 @@ function resetForm(keepCoords){
 }
 function startEdit(id){
   const c = cameras.find(x => x.id === id);
-  if(!c) return;
+  if(!c){
+    /* رکورد پیدا نشد (حذف‌شده/دادهٔ کهنه) → حالت ویرایش را تمیز ببند، نه اینکه معلق بماند */
+    editingId = null;
+    const bs = $("#btnSubmit"); if(bs) bs.textContent = "ثبت دوربین";
+    const bc = $("#btnCancelEdit"); if(bc) bc.classList.add("hidden");
+    toast("این دوربین دیگر در فهرست نیست؛ ممکن است حذف شده باشد.");
+    return;
+  }
   if(isGuest()){ guestBlock("مشاهده"); return; }      // مهمان نمی‌تواند رکوردی را ویرایش کند
   stopWatch();
   switchView("map");
   editingId = id;
-  selType = c.type; selFov = c.fov || null;
+  selType = TYPES[c.type] ? c.type : null;            // نوع نامعتبر/خالی → انتخاب نشده
+  selFov = c.fov || null;
   addrTouched = !!(c.address && String(c.address).trim());   // نشانی ذخیره‌شده تا دکمهٔ ⟳ عوض نمی‌شود
   addrForLL = c.address ? { lat:c.lat, lng:c.lng } : null;   // بدون نشانی ذخیره‌شده، یک بار خودکار خوانده شود
   $("#inAddr").value = c.address || "";
@@ -2897,7 +2905,7 @@ function startEdit(id){
   setDraft(c.lat, c.lng, true);
   if(draftMarker) draftMarker.setIcon(pinIcon(draftColor(), true));
   $("#inTitle").value = c.title;
-  $$("#typeChips .chip").forEach(ch => ch.classList.toggle("on", ch.dataset.type === c.type));
+  $$("#typeChips .chip").forEach(ch => ch.classList.toggle("on", !!c.type && ch.dataset.type === c.type));
   $$("#fovChips .chip").forEach(ch => ch.classList.toggle("on", !!c.fov && fovKey(ch.dataset.fov) === fovKey(c.fov)));
   $("#btnSubmit").textContent = "به‌روزرسانی دوربین";
   $("#btnCancelEdit").classList.remove("hidden");
@@ -2932,21 +2940,33 @@ $("#btnSubmit").addEventListener("click", () => {
     toast("سقف حالت مهمان رسید: حداکثر " + fa(GUEST_MAX) + " دوربین. برای ادامه وارد حساب شوید.");
     return;
   }
+  const typeVal = TYPES[selType] ? selType : "";      // "" یعنی نامشخص — هرگز مقدار نامعتبر ذخیره نشود
   let code = "";
   if(editingId){
     const c0 = cameras.find(x => x.id === editingId);
     if(c0){
       // زمان ثبت اولیه (at) حفظ می‌شود؛ فقط updatedAt تازه می‌شود
-      c0.title = title; c0.address = address; c0.type = selType; c0.fov = selFov || "";
+      c0.title = title; c0.address = address; c0.type = typeVal; c0.fov = selFov || "";
       c0.lat = num6(c.lat); c0.lng = num6(c.lng);
       c0.updatedAt = Date.now();
+      if(!codeNum(c0.code)) c0.code = nextCode();     // کد خالی/باجمانده بازنشانی می‌شود
       code = c0.code;
+      toast("دوربین " + code + " به‌روزرسانی شد.");
+      cancelEdit();
+    } else {
+      /* رکورد ویرایشی موجود نیست (حذف‌شده/دادهٔ کهنه) → حالت ویرایش را ببند و
+         ورودی‌های کاربر را به‌عنوان دوربین تازه ثبت کن تا داده از دست نرود */
+      editingId = null;
+      $("#btnSubmit").textContent = "ثبت دوربین";
+      $("#btnCancelEdit").classList.add("hidden");
+      code = nextCode();
+      cameras.unshift({ id:makeUid(), code, title, address, type:typeVal, fov:selFov || "", lat:num6(c.lat), lng:num6(c.lng), at:Date.now() });
+      if(draftMarker) draftMarker.setIcon(pinIcon(draftColor(), true));   // آیکون پین موقت حفظ می‌شود
+      toast("رکورد ویرایشی پیدا نشد؛ به‌عنوان دوربین تازه ثبت شد — کد: " + code);
     }
-    toast("دوربین " + code + " به‌روزرسانی شد.");
-    cancelEdit();
   } else {
-    code = nextCode();
-    cameras.unshift({ id:makeUid(), code, title, address, type:selType, fov:selFov || "", lat:num6(c.lat), lng:num6(c.lng), at:Date.now() });
+    code = nextCode() || fmtCode(cameras.length + 1);
+    cameras.unshift({ id:makeUid(), code, title, address, type:typeVal, fov:selFov || "", lat:num6(c.lat), lng:num6(c.lng), at:Date.now() });
     if(quick){
       // ثبت سریع/پیاپی: پین و مختصات روی نقشه می‌ماند؛ فقط فیلدهای توصیفی پاک می‌شوند
       $("#inTitle").value = ""; selType = null; selFov = null;      // فقط عنوان، نوع و زاویه دید پاک می‌شود
@@ -3882,11 +3902,30 @@ function newOtp(email){
   $("#authOtpBox").classList.remove("hidden");
   toast("کد تأیید ساخته شد (نسخهٔ آزمایشی — بدون ارسال ایمیل).");
 }
-function startSession(s){
+/* هم‌گام‌سازی نشست: مانع دوباره‌کاری (توست/رندر/آبریزی) میان
+   فراخوان مستقیم verification و رویداد SIGNED_IN می‌شود */
+let authSyncedId = "";
+let lastHydrateAt = 0;
+function markAuthSynced(id){ authSyncedId = id ? String(id) : ""; }
+/* پاک‌سازی کامل وضعیت کاربر از حافظه و UI هنگام خروج */
+function authTeardown(){
+  chatTeardown();
+  shRemote = [];
+  shCamCache.clear();
+  shSyncing = false;
+  authSyncedId = "";
+  try{ renderShared(); }catch(e){}
+}
+function startSession(s, opts){
+  const o = opts || {};
   session = s;
   writeJSON(AUTH_KEY, s);
+  if(s && s.mode === "guest"){          // ورود مهمان → state اشتراکی نشست قبلی باقی نمی‌ماند
+    shRemote = []; shCamCache.clear(); shSyncing = false; authSyncedId = "";
+  }
   hideGate();
   applyPermissions();
+  if(o.silent) return;                     // پیام موفقیت در فراخوان بالاتر مدیریت می‌شود
   toast(s.mode === "guest" ? "ورود مهمان: فقط مشاهده و حداکثر " + fa(GUEST_MAX) + " دوربین." : "خوش آمدید " + (s.name || "") + "!");
 }
 function applyPermissions(){
@@ -4005,8 +4044,8 @@ $("#btnGuest").addEventListener("click", () => startSession({ mode:"guest", name
 $("#btnLogout").addEventListener("click", () => {
   try{ localStorage.removeItem(AUTH_KEY); }catch(e){}
   if(sb && sb.auth && typeof sb.auth.signOut === "function"){ try{ sb.auth.signOut(); }catch(e){} }
-  session = null; pendingCode = null;
-  chatTeardown();
+  session = null; pendingCode = null; authSyncedId = "";
+  authTeardown();          // chatTeardown + shRemote=[] + shCamCache.clear() + renderShared()
   applyPermissions();
   showGate();
   toast("از حساب خارج شدید.");
@@ -4075,7 +4114,7 @@ async function verifyEmailOtp(email, token, type){
   }catch(e){ return { error:{ message: (e && e.message) || "network" } }; }
 }
 /* اعمال فوری نشست و به‌روزرسانی UI */
-async function applyAuthSession(data, email, unameHint){
+async function applyAuthSession(data, email, unameHint, okMsg){
   const user = data && data.user ? data.user : null;
   const uid2 = user && user.id ? String(user.id) : "";
   const hasToken = !!(data && data.session && data.session.access_token);
@@ -4086,12 +4125,15 @@ async function applyAuthSession(data, email, unameHint){
     try{ await ensureProfile(uid2, uname); }
     catch(e){ /* پروفایل نخواند — کاربر وارد شده و بعداً می‌تواند ویرایش کند */ }
   }
+  /* یک‌بار رندر و یک‌بار توست؛ SIGNED_IN بعدی همین شناسه را نادیده می‌گیرد */
+  const already = !!(uid2 && session && session.mode === "user" && String(session.sbId || "") === uid2);
+  markAuthSynced(uid2);
   startSession({ mode:"user", name: meta.display_name || uname, email: cleanMail(email) || (user && user.email) || "",
-                 sbId: uid2 || null, username: session && session.username ? session.username : uname });
+                 sbId: uid2 || null, username: session && session.username ? session.username : uname }, { silent:true });
   authErr(""); resetSignupVerify();
   ["authPass","authPass2","authCode"].forEach(i => { const el = document.getElementById(i); if(el) el.value = ""; });
-  renderAccount();
-  toast("ورود موفق — خوش آمدید " + (session && session.name ? session.name : "") + "!");
+  renderAccount(); renderStats();
+  if(!already) toast(okMsg || ("ورود موفق — خوش آمدید " + (session && session.name ? session.name : "") + "!"));
   return true;
 }
 /* حالت بارگذاری مستقل دکمهٔ کد — جدا از وضعیت دکمهٔ «ساخت حساب»/«ورود» */
@@ -4184,9 +4226,13 @@ async function doAuthSubmitSB(){
       }
       if(cleanOtp(code).length !== OTP_LEN) return authErr("کد بازیابی باید دقیقاً ۸ رقم باشد.");
       if(!checkConfirm()) return;
-      let v = await verifyEmailOtp(pendingAuthEmail, code, "recovery");
-      if(v.error) v = await verifyEmailOtp(pendingAuthEmail, code, "email");
-      if(v.error){ pendingCode = null; authOtpSent = false; return authErr(faErr(v.error.message)); }
+      /* یک فراخوان با نوع recovery؛ توکن مصرف‌شده دوباره بررسی نمی‌شود */
+      const v = await verifyEmailOtp(pendingAuthEmail, code, "recovery");
+      if(v.error){
+        console.error("verifyOtp(recovery):", v.error);
+        pendingCode = null; authOtpSent = false;
+        return authErr(faErr(v.error.message) + " برای کد تازه، «دریافت کد تأیید» را بزنید.");
+      }
       if(!(v.data && v.data.session) || !v.data.session.access_token){
         pendingCode = null; authOtpSent = false;
         return authErr("نشست بازیابی دریافت نشد؛ کد منقضی شده است. دوباره کد بگیرید.");
@@ -4196,8 +4242,8 @@ async function doAuthSubmitSB(){
       const mailForSession = pendingAuthEmail;
       authForgot = false; resetSignupVerify(); pendingCode = null; pendingAuthEmail = "";
       $("#authPass").value = ""; $("#authPass2").value = "";
-      toast("گذرواژه بازنشانی شد و وارد حساب شدید.");
-      return applyAuthSession(v.data, mailForSession, null);
+      /* توست فقط داخل applyAuthSession زده می‌شود → دو پیام پشت سر هم نداریم */
+      return applyAuthSession(v.data, mailForSession, null, "گذرواژه بازنشانی شد و وارد حساب شدید.");
     }
     if(!checkConfirm()) return;
     if(authMode === "register"){
@@ -4327,7 +4373,14 @@ async function ensureProfile(id, uname){
 function wireSupabaseAuth(){
   if(!sb || !sb.auth || typeof sb.auth.onAuthStateChange !== "function") return;
   sb.auth.onAuthStateChange((event, snap) => {
-    if(event === "SIGNED_OUT"){ session = null; try{ localStorage.removeItem(AUTH_KEY); }catch(e){} chatTeardown(); applyPermissions(); showGate(); return; }
+    if(event === "SIGNED_OUT"){
+      session = null;
+      try{ localStorage.removeItem(AUTH_KEY); }catch(e){}
+      authTeardown();                       // گفتگو + فایل‌های اشتراکی از حافظه و UI پاک می‌شود
+      applyPermissions();
+      showGate();
+      return;
+    }
     if(event === "PASSWORD_RECOVERY"){          // فقط برای حالت قدیمی که کسی لینک را باز کند
       authForgot = true; authOtpOnly = false;
       resetSignupVerify();                       // بازیابی از این نسخه فقط با کد ۸ رقمی انجام می‌شود
@@ -4336,13 +4389,30 @@ function wireSupabaseAuth(){
       return;
     }
     if(event === "SIGNED_IN" && snap && snap.user){
+      const sid = String(snap.user.id);
+      const keep = !!(session && session.mode === "user" && String(session.sbId || "") === sid);
+      /* اگر همین نشست تازه با verification ساخته شده، فقط شناسه‌ها را به‌روز کن — بدون توست/رندر/آبریزی دوباره */
+      if(authSyncedId === sid){
+        authSyncedId = "";
+        if(keep){ session.sbId = snap.user.id; if(snap.user.email) session.email = snap.user.email; writeJSON(AUTH_KEY, session); }
+        else markAuthSynced(sid);
+        hideGate(); applyPermissions(); renderAccount();
+        if(!keep) hydrateProfile();
+        return;
+      }
       const meta = snap.user.user_metadata || {};
       const uname = meta.username || (snap.user.email || "").split("@")[0] || "کاربر";
-      session = { mode:"user", name: meta.display_name || uname, email: snap.user.email || "",
-                  sbId: snap.user.id, username: uname };
+      session = { mode:"user",
+                  name: keep ? (session.name || meta.display_name || uname) : (meta.display_name || uname),
+                  email: snap.user.email || (keep ? session.email : "") || "",
+                  sbId: snap.user.id,
+                  username: keep ? (session.username || uname) : uname,
+                  avatar: keep ? (session.avatar || "") : "" };
       writeJSON(AUTH_KEY, session);
       pendingCode = null; authSignupVerify = false;
-      hideGate(); applyPermissions(); renderAccount(); renderStats(); hydrateProfile();
+      markAuthSynced(sid);
+      hideGate(); applyPermissions(); renderAccount(); renderStats();
+      if(!keep) hydrateProfile();                     // بازیابی خودکار (رفرش/نشست فعال) — یک‌بار
     }
     if(event === "TOKEN_REFRESHED" || event === "USER_UPDATED"){ renderAccount(); }
   });
@@ -4365,8 +4435,9 @@ let profileSaving = false;
 function cacheProfile(p){ try{ localStorage.setItem(PROFILE_KEY, JSON.stringify(p)); }catch(e){} }
 function readProfileCache(){ try{ const v = JSON.parse(localStorage.getItem(PROFILE_KEY)); return v && typeof v === "object" ? v : null; }catch(e){ return null; } }
 let hydrating = false;
-async function hydrateProfile(){
+async function hydrateProfile(force){
   if(hydrating) return null;
+  if(!force && lastHydrateAt && Date.now() - lastHydrateAt < 1500) return session;   // دو فراخوان پشت سر هم
   if(!sb || !hasSupabaseConfig()) {
     const c = readProfileCache();
     if(c && session && session.mode === "user"){ session.username = c.username || session.username;
@@ -4402,8 +4473,8 @@ async function hydrateProfile(){
     cacheProfile({ username:session.username, display_name:row.display_name || "", avatar_url:row.avatar_url || "", at:Date.now() });
     renderAccount(); renderStats();
     return session;
-  }catch(e){ return null; }
-  finally{ hydrating = false; }
+  }catch(e){ console.error("hydrateProfile:", e); return null; }
+  finally{ hydrating = false; lastHydrateAt = Date.now(); }
 }
 /* ── نمای حساب ─────────────────────────────────────── */
 function renderAccount(){
