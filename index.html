@@ -650,6 +650,9 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
 .tab{font-size:10.5px;gap:2px}
 .otp-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end;margin-bottom:4px}
 .otp-row .auth-field{margin-bottom:0}
+.otp-row .otp-input{font-family:"JetBrains Mono","Vazirmatn",monospace;font-variant-numeric:tabular-nums;
+  letter-spacing:.24em;text-align:center;font-weight:700}
+.otp-row .otp-input::placeholder{letter-spacing:.12em}
 /* چشمی گذرواژه — سمت راست (inline-start در RTL) */
 .pw-wrap{position:relative;display:block}
 .pw-wrap input{width:100%;background:var(--elev);border:1.5px solid var(--line);border-radius:8px;
@@ -833,13 +836,17 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
         </button>
       </span>
     </div>
-    <div class="otp-row hidden" id="fCodeWrap">
-      <label class="auth-field"><span class="micro">کد تأیید ایمیل (۶ رقمی)</span>
-        <input id="authCode" inputmode="numeric" autocomplete="one-time-code" placeholder="123456" dir="ltr" maxlength="6"></label>
+    <!-- ردیف کد تأیید: در RTL دکمهٔ «دریافت کد تأیید» سمت راست و کادر کد سمت چپ -->
+    <div class="otp-row hidden" id="fCodeWrap" dir="rtl">
       <div class="otp-send">
         <span class="micro">دریافت کد</span>
         <button type="button" class="btn-ghost" id="btnSendOtp">دریافت کد تأیید</button>
       </div>
+      <label class="auth-field">
+        <span class="micro">کد تأیید ایمیل (۸ رقمی)</span>
+        <input id="authCode" class="otp-input" inputmode="numeric" pattern="[0-9]{8}" autocomplete="one-time-code"
+               placeholder="12345678" dir="ltr" maxlength="8">
+      </label>
     </div>
     <div class="auth-err" id="authErr"></div>
     <div class="auth-row">
@@ -1487,7 +1494,7 @@ main{position:relative;flex:1 1 auto;min-height:0;overflow:hidden}
               </div>
               <p class="note" style="margin:0 0 12px">در حالت مهمان فقط مشاهدهٔ نقشه و فهرست، ثبت حداکثر ۴ دوربین ساده و <b>خروجی پشتیبان</b> ممکن است. برای گفتگو با کاربران، ادغام فایل‌های مشترک و حذف/ویرایش، وارد حساب شوید.</p>
               <button class="btn-primary" id="btnOpenAuth" style="width:100%">ورود / ساخت حساب با ایمیل</button>
-              <div class="shared-limits" id="acctGuestNote">ورود با ایمیل و کد تأیید ۶ رقمی از طریق Supabase انجام می‌شود.</div>
+              <div class="shared-limits" id="acctGuestNote">ورود با ایمیل و کد تأیید ۸ رقمی از طریق Supabase انجام می‌شود.</div>
             </div>
           </div>
 
@@ -3549,7 +3556,8 @@ let session = null;                        // {mode:"user"|"guest", name, email}
 let authMode = "login";                    // login | register
 let authOtpOnly = false;                   // ورود با کد تأیید به‌جای گذرواژه
 let authForgot = false;                    // جریان دومرحله‌ای بازنشانی گذرواژه
-let authSignupVerify = false;              // ثبت‌نام با گذرواژه → تأیید کد ۶ رقمی (type:"signup")
+let authSignupVerify = false;              // ثبت‌نام با گذرواژه → تأیید کد ۸ رقمی (type:"signup")
+let authBusy = false;                      // جلوگیری از ارسال دوبارهٔ فرم با کلیک پیاپی
 let authOtpSent = false;                   // آیا کد این مرحله پیش‌تر ارسال شده (جلوگیری از ارسال دوباره)
 let pendingAuthEmail = "";                 // ایمیلی که در انتظار تأیید کد ثبت‌نام است
 let pendingCode = null;
@@ -3564,7 +3572,7 @@ function writeJSON(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)
 function readSession(){ try{ const s = JSON.parse(localStorage.getItem(AUTH_KEY)); return (s && s.mode) ? s : null; }catch(e){ return null; } }
 const isGuest = () => !!(session && session.mode === "guest");
 function authErr(msg){ const e = $("#authErr"); if(!e) return; e.textContent = msg || ""; e.classList.toggle("show", !!msg); }
-const genCode = () => String(Math.floor(100000 + Math.random() * 900000));
+const genCode = () => String(Math.floor(10000000 + Math.random() * 90000000));   // کد آزمایشی ۸ رقمی
 function showGate(){
   $("#authGate").classList.remove("hidden");
   appEl.setAttribute("aria-hidden", "true"); try{ appEl.inert = true; }catch(e){}
@@ -3652,7 +3660,11 @@ function guestBlock(what){
   toast("در حالت مهمان فقط «" + what + "» ممکن است؛ سقف " + fa(GUEST_MAX) + " دوربین و خروجی پشتیبان فعال است.");
 }
 function doAuthSubmit(){
-  if(hasSupabaseConfig() && sb){ return doAuthSubmitSB(); }   // با کلید واقعی → Supabase Auth
+  if(authBusy || $("#authSubmit").disabled){ return; }        // جلوگیری از ثبت تکراری با کلیک پیاپی
+  if(hasSupabaseConfig() && sb){
+    authBusy = true;
+    return Promise.resolve(doAuthSubmitSB()).finally(() => { authBusy = false; });
+  }
   authErr("");
   const user = $("#authUser").value.trim();
   const email = $("#authEmail").value.trim();
@@ -3662,16 +3674,18 @@ function doAuthSubmit(){
   const isMail = s => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
   if(authForgot){                                  // بازنشانی گذرواژه — حالت محلی/آزمایشی
     if(!isMail(email)) return authErr("ایمیل معتبر وارد کنید.");
-    if(!pendingCode){ newOtp(email); otpCooldown(60); return authErr("کد بازیابی ساخته شد؛ آن را وارد و گذرواژهٔ تازه را تعیین کنید."); }
-    if(code !== pendingCode) return authErr("کد بازیابی نادرست است.");
+    /* دکمهٔ «بازنشانی گذرواژه» خودش کد نمی‌سازد؛ کد فقط با دکمهٔ اختصاصی گرفته می‌شود */
+    if(!pendingCode){ pendingAuthEmail = email; return authErr("ابتدا دکمهٔ «دریافت کد تأیید» را بزنید تا کد ۸ رقمی بازیابی ساخته شود."); }
+    if(cleanOtp(code).length !== OTP_LEN) return authErr("کد بازیابی باید دقیقاً ۸ رقم باشد.");
+    if(cleanOtp(code) !== pendingCode) return authErr("کد بازیابی ۸ رقمی نادرست است.");
     if(!checkConfirm()) return;
     const key = Object.keys(users).find(k => (users[k].email || "") === email) || email.split("@")[0];
     users[key] = users[key] || { email, at:Date.now() };
     users[key].pass = $("#authPass").value;
     writeJSON(USERS_KEY, users);
-    authForgot = false; pendingCode = null;
+    authForgot = false; pendingCode = null; pendingAuthEmail = ""; authOtpSent = false;
     $("#authOtpBox").classList.add("hidden");
-    $("#authPass").value = ""; $("#authPass2").value = "";
+    $("#authPass").value = ""; $("#authPass2").value = ""; $("#authCode").value = "";
     setAuthMode("login");
     toast("گذرواژه بازنشانی شد؛ اکنون وارد شوید.");
     return;
@@ -3681,8 +3695,11 @@ function doAuthSubmit(){
     if(!user) return authErr("نام کاربری را وارد کنید.");
     if(!isMail(email)) return authErr("ایمیل معتبر وارد کنید (مثلاً ali@example.com).");
     if(pass.length < 6) return authErr("گذرواژه باید دست‌کم ۶ نویسه باشد.");
-    if(!pendingCode){ newOtp(email); return authErr("کد تأیید ساخته شد؛ آن را در کادر وارد کنید."); }
-    if(code !== pendingCode) return authErr("کد تأیید نادرست است.");
+    /* «ساخت حساب» فقط حساب را آماده می‌کند و درخواست کد نمی‌فرستد (رفع تداخل rate-limit) */
+    if(!pendingCode){ pendingAuthEmail = email; authSignupVerify = true;
+      return authErr("اطلاعات ثبت‌نام کامل است؛ حالا دکمهٔ «دریافت کد تأیید» را بزنید تا کد ۸ رقمی نمایش داده شود."); }
+    if(cleanOtp(code).length !== OTP_LEN) return authErr("کد تأیید باید دقیقاً ۸ رقم باشد.");
+    if(code !== pendingCode) return authErr("کد تأیید ۸ رقمی نادرست است.");
     if(users[user]) return authErr("این نام کاربری قبلاً ثبت شده است.");
     users[user] = { email, pass, at:Date.now() };
     writeJSON(USERS_KEY, users);
@@ -3690,8 +3707,10 @@ function doAuthSubmit(){
   }
   if(authOtpOnly){
     if(!isMail(email)) return authErr("ایمیل معتبر وارد کنید.");
-    if(!pendingCode){ newOtp(email); return authErr("کد تأیید ساخته شد؛ آن را وارد کنید."); }
-    if(code !== pendingCode) return authErr("کد تأیید نادرست است.");
+    /* دکمهٔ «ورود» خودش کد نمی‌سازد؛ کد فقط با دکمهٔ مستقل «دریافت کد تأیید» گرفته می‌شود */
+    if(!pendingCode){ return authErr("ابتدا دکمهٔ «دریافت کد تأیید» را بزنید تا کد ۸ رقمی نمایش داده شود."); }
+    if(cleanOtp(code).length !== OTP_LEN) return authErr("کد تأیید باید دقیقاً ۸ رقم باشد.");
+    if(cleanOtp(code) !== pendingCode) return authErr("کد تأیید ۸ رقمی نادرست است.");
     const hit = Object.keys(users).find(k => users[k].email === email);
     return startSession({ mode:"user", name: hit || email.split("@")[0], email });
   }
@@ -3710,9 +3729,15 @@ $("#authCode").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preve
 $("#authEmail").addEventListener("input", () => {
   if(!authSignupVerify) return;
   resetSignupVerify();
-  const b = $("#btnSendOtp");
-  if(b){ clearInterval(otpTimer); otpLeft = 0; b.disabled = false; b.classList.remove("cool"); b.textContent = "دریافت کد تأیید"; }
+  otpLeft = 0; clearInterval(otpTimer); otpRelease("دریافت کد تأیید");   // آزاد کردن دکمهٔ کد از قفل/شمارش قبلی
   toast("ایمیل عوض شد؛ برای کد تازه دوباره «ساخت حساب» را بزنید.");
+});
+/* ورودی کد: فقط رقم و حداکثر ۸ نویسه؛ پس از ۸ رقم فوکوس روی دکمهٔ اصلی */
+$("#authCode").addEventListener("input", e => {
+  e.target.value = cleanOtp(e.target.value);
+  if(cleanOtp(e.target.value).length === OTP_LEN){
+    const b = $("#authSubmit"); if(b && window.matchMedia && !window.matchMedia("(pointer:coarse)").matches) b.focus({ preventScroll:true });
+  }
 });
 $("#btnOtpMode").addEventListener("click", () => {
   if(authForgot){ authForgot = false; setAuthMode(authMode); return; }
@@ -3742,7 +3767,7 @@ $("#btnLogout").addEventListener("click", () => {
 let otpTimer = 0, otpLeft = 0;
 function otpCooldown(sec){
   const b = $("#btnSendOtp"); if(!b) return;
-  clearInterval(otpTimer); otpLeft = sec;
+  clearInterval(otpTimer); otpLeft = sec || 60;      // پیش‌فرض ۶۰ ثانیه
   b.disabled = true; b.classList.add("cool");
   b.textContent = "ارسال مجدد (" + fa(otpLeft) + "s)";
   otpTimer = setInterval(() => {
@@ -3755,7 +3780,7 @@ function otpCooldown(sec){
 }
 function faErr(m){
   const s = String(m || "");
-  if(/OTP should be exactly 6 digits|invalid otp|TokenExpired|invalid or expired/i.test(s)) return "کد تأیید نامعتبر یا منقضی شده است؛ دوباره کد بگیرید.";
+  if(/OTP should be exactly \d+ digits|invalid otp|TokenExpired|invalid or expired/i.test(s)) return "کد تأیید ۸ رقمی نامعتبر یا منقضی شده است؛ دوباره کد بگیرید.";
   if(/same address recently|For security|only request this (once|after)/i.test(s)) return "برای دریافت کد تازه باید چند لحظه صبر کنید (محدودیت ارسال).";
   if(/recovery not allowed|not allowed for this|password recovery/i.test(s)) return "بازیابی گذرواژه با کد برای این پروژه فعال نیست؛ قالب Recovery در Supabase را بررسی کنید.";
   if(/no session returned|invalid_grant/i.test(s)) return "کد تأیید معتبر نیست یا منقضی شده است؛ دکمهٔ «دریافت کد تأیید» را بزنید.";
@@ -3766,14 +3791,16 @@ function faErr(m){
   if(/Password should be at least/i.test(s)) return "گذرواژه باید دست‌کم ۶ نویسه باشد.";
   return s || "خطای ناشناخته.";
 }
-/* ── کد یکبارمصرف ۶ رقمی (بدون لینک تأیید) ──
+/* ── کد یکبارمصرف ۸ رقمی (بدون لینک تأیید) ──
    الگوهای ایمیل Supabase روی {{ .Token }} تنظیم شده‌اند، بنابراین همه‌چیز با
-   verifyOtp و توکن ۶ رقمی پیش می‌رود؛ هیچ emailRedirectTo فرستاده نمی‌شود. */
+   verifyOtp و توکن ۸ رقمی پیش می‌رود؛ هیچ emailRedirectTo فرستاده نمی‌شود. */
 const cleanMail = s => String(s || "").trim().toLowerCase().replace(/\s+/g, "");
-const cleanOtp = s => String(s || "").replace(/\D/g, "").slice(0, 6);
+const OTP_LEN = 8;                         // طول کد یکبارمصرف: ۸ رقم
+const cleanOtp = s => String(s || "").replace(/\D/g, "").slice(0, OTP_LEN);
 /* ⚠ یادآوری تنظیمات Supabase Dashboard (تغییری در این فایل انجام نمی‌شود):
    در Auth ← Email Templates باید هر سه قالب «Magic Link»، «Confirm signup» و «Recovery»
-   روی متغیر {{ .Token }} تنظیم شده باشند (نه {{ .ConfirmationURL }}) تا کد ۶ رقمی ارسال شود. */
+   روی متغیر {{ .Token }} تنظیم شده باشند (نه {{ .ConfirmationURL }}) و طول توکن = ۸ رقم،
+   تا کد ۸ رقمی ارسال شود. */
 async function sendEmailOtp(email, opts){
   const o = opts || {};
   const cleanEmail = cleanMail(email);
@@ -3791,7 +3818,7 @@ async function sendEmailOtp(email, opts){
 /* type: "signup" برای تأیید حساب تازه‌ساخته، "email" برای ورود با کد، "recovery" برای بازیابی گذرواژه */
 async function verifyEmailOtp(email, token, type){
   const cleanEmail = cleanMail(email), cleanToken = cleanOtp(token);
-  if(cleanToken.length !== 6) return { error:{ message:"OTP should be exactly 6 digits" } };
+  if(cleanToken.length !== OTP_LEN) return { error:{ message:"OTP should be exactly 8 digits" } };
   try{
     const r = await sb.auth.verifyOtp({ email: cleanEmail, token: cleanToken, type: type || "email" });
     if(r.error) return r;
@@ -3819,27 +3846,39 @@ async function applyAuthSession(data, email, unameHint){
   toast("ورود موفق — خوش آمدید " + (session && session.name ? session.name : "") + "!");
   return true;
 }
+/* حالت بارگذاری مستقل دکمهٔ کد — جدا از وضعیت دکمهٔ «ساخت حساب»/«ورود» */
+let otpBusy = false;
+function otpRelease(label){
+  const b = $("#btnSendOtp"); if(!b) return;
+  otpBusy = false;
+  if(otpLeft > 0) return;                          // تا پایان شمارش، دکمه قفل می‌ماند
+  b.classList.remove("busy"); b.disabled = false;
+  b.textContent = label || "دریافت کد تأیید";
+}
 async function sendOtp(){
-  const b = $("#btnSendOtp");
+  const b = $("#btnSendOtp"); if(!b) return;
+  if(otpBusy || b.disabled) return;                // کلیک پیاپی → درخواست تکراری نمی‌فرستد
   /* در حالت تأیید ثبت‌نام، کد باید به همان ایمیلِ pendingAuthEmail برود */
   const email = pendingAuthEmail || $("#authEmail").value.trim() || $("#authUser").value.trim();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ authErr("برای دریافت کد، ایمیل معتبر وارد کنید."); return; }
   authErr("");
+  otpBusy = true; b.disabled = true; b.classList.add("busy"); b.textContent = "در حال ارسال…";
   if(!hasSupabaseConfig() || !sb){                 // بدون بک‌اند → جریان محلی/آزمایشی
-    newOtp(email); otpCooldown(60);
-    toast("کد آزمایشی ساخته شد (Supabase تنظیم نشده است).");
+    newOtp(email); toast("کد آزمایشی ۸ رقمی ساخته شد (Supabase تنظیم نشده است).");
+    otpRelease(); otpCooldown(60);
     return;
   }
-  b.classList.add("busy"); b.textContent = "در حال ارسال…";
-  /* درخواست صریح کاربر: فقط کد ۶ رقمی، بدون گزینه‌های لینکی */
-  const { error } = await sendEmailOtp(email, { shouldCreateUser: authMode === "register" && !authSignupVerify });
-  b.classList.remove("busy"); b.textContent = "دریافت کد تأیید";
-  if(error){ authErr(faErr(error.message)); return; }
-  pendingCode = "SENT";
-  if(authSignupVerify){ authOtpSent = true; if(!pendingAuthEmail) pendingAuthEmail = cleanMail(email); }
-  $("#authOtpBox").classList.add("hidden");
-  otpCooldown(60);
-  toast("کد ۶ رقمی به «" + cleanMail(email) + "» ارسال شد.");
+  try{
+    /* درخواست صریح کاربر: فقط کد ۸ رقمی، بدون گزینه‌های لینکی */
+    const { error } = await sendEmailOtp(email, { shouldCreateUser: authMode === "register" && !authSignupVerify && !pendingAuthEmail });
+    if(error){ otpRelease(); authErr(faErr(error.message)); return; }
+    pendingCode = "SENT";
+    if(authSignupVerify){ authOtpSent = true; if(!pendingAuthEmail) pendingAuthEmail = cleanMail(email); }
+    $("#authOtpBox").classList.add("hidden");
+    otpRelease();
+    otpCooldown(60);                               // قفل ۶۰ ثانیه‌ای + نمایش ثانیه‌های باقی‌مانده
+    toast("کد ۸ رقمی به «" + cleanMail(email) + "» ارسال شد.");
+  }catch(e){ otpRelease(); authErr("ارسال کد ناموفق بود؛ دوباره تلاش کنید."); }
 }
 $("#btnSendOtp").addEventListener("click", sendOtp);
 /* ── ورود/ثبت‌نام با Supabase Auth ──────────────────── */
@@ -3868,7 +3907,7 @@ async function doAuthSubmitSB(){
   const btn = $("#authSubmit"); const old = btn.textContent;
   btn.disabled = true; btn.textContent = "لطفاً صبر کنید…";
   try{
-    /* بازنشانی گذرواژه با کد ۶ رقمی داخل خود برنامه — بدون لینک و بدون ترک صفحه.
+    /* بازنشانی گذرواژه با کد ۸ رقمی داخل خود برنامه — بدون لینک و بدون ترک صفحه.
        (resetPasswordForEmail همیشه لینک می‌فرستد، پس استفاده نمی‌شود.)
        مرحلهٔ ۱: درخواست صریح کد ← signInWithOtp  |  مرحلهٔ ۲: verifyOtp ← سپس updateUser */
     if(authForgot){
@@ -3880,10 +3919,10 @@ async function doAuthSubmitSB(){
         pendingCode = "SENT"; pendingAuthEmail = cleanMail(target); authOtpSent = true;
         $("#authOtpBox").classList.add("hidden");
         otpCooldown(60);
-        toast("کد ۶ رقمی بازیابی ارسال شد.");
-        return authErr("کد ۶ رقمی به «" + pendingAuthEmail + "» ارسال شد؛ کد را با گذرواژهٔ تازه وارد و «بازنشانی گذرواژه» را بزنید.");
+        toast("کد ۸ رقمی بازیابی ارسال شد.");
+        return authErr("کد ۸ رقمی به «" + pendingAuthEmail + "» ارسال شد؛ کد را با گذرواژهٔ تازه وارد و «بازنشانی گذرواژه» را بزنید.");
       }
-      if(cleanOtp(code).length !== 6) return authErr("کد بازیابی باید دقیقاً ۶ رقم باشد.");
+      if(cleanOtp(code).length !== OTP_LEN) return authErr("کد بازیابی باید دقیقاً ۸ رقم باشد.");
       if(!checkConfirm()) return;
       let v = await verifyEmailOtp(pendingAuthEmail, code, "recovery");
       if(v.error) v = await verifyEmailOtp(pendingAuthEmail, code, "email");
@@ -3910,7 +3949,7 @@ async function doAuthSubmitSB(){
          تأیید حساب تازه‌ساخته با type:"signup" و در صورت لازم بازگشت به type:"email" */
       if(authSignupVerify){
         const target = pendingAuthEmail || cleanMail(email);
-        if(cleanOtp(code).length !== 6) return authErr("کد ۶ رقمی ارسال‌شده را وارد کنید؛ برای کد تازه دکمهٔ «دریافت کد تأیید» را بزنید.");
+        if(cleanOtp(code).length !== OTP_LEN) return authErr("کد ۸ رقمی ارسال‌شده را وارد کنید؛ برای کد تازه دکمهٔ «دریافت کد تأیید» را بزنید.");
         let v = await verifyEmailOtp(target, code, "signup");
         if(v.error) v = await verifyEmailOtp(target, code, "email");
         if(v.error) return authErr(faErr(v.error.message));
@@ -3930,18 +3969,18 @@ async function doAuthSubmitSB(){
       }
 
       /* پ) data.session === null → تأیید ایمیل لازم است.
-         بلافاصله پس از signUp هیچ signInWithOtp اجرا نمی‌شود: خودِ Supabase کد ۶ رقمیِ ثبت‌نام
+         بلافاصله پس از signUp هیچ signInWithOtp اجرا نمی‌شود: خودِ Supabase کد ۸ رقمیِ ثبت‌نام
          را طبق قالب ایمیل می‌فرستد و کاربر فقط با دکمهٔ «دریافت کد تأیید» درخواست کد تازه می‌دهد. */
       pendingAuthEmail = cleanMail(email);
       authSignupVerify = true;
       authOtpSent = false;
       pendingCode = null;
       const fc = $("#authCode"); if(fc){ fc.focus({ preventScroll:true }); }
-      return authErr("حساب ساخته شد؛ کد ۶ رقمی به ایمیل ارسال می‌شود. کد را وارد و دوباره «ساخت حساب» را بزنید — اگر کد نرسید، «دریافت کد تأیید» را بزنید.");
+      return authErr("حساب ساخته شد؛ کد ۸ رقمی تأیید به ایمیل شما ارسال می‌شود. کد را وارد و دوباره «ساخت حساب» را بزنید — اگر کد نرسید، با دکمهٔ «دریافت کد تأیید» کد تازه بگیرید.");
     }
     if(authOtpOnly){
       if(!isMail(email)) return authErr("ایمیل معتبر وارد کنید.");
-      if(cleanOtp(code).length !== 6) return authErr("کد تأیید باید دقیقاً ۶ رقم باشد.");
+      if(cleanOtp(code).length !== OTP_LEN) return authErr("کد تأیید باید دقیقاً ۸ رقم باشد.");
       const v = await verifyEmailOtp(email, code, "email");
       if(v.error) return authErr(faErr(v.error.message));
       return applyAuthSession(v.data, email, null);
@@ -3957,11 +3996,11 @@ async function doAuthSubmitSB(){
         authOtpOnly = true; setAuthMode("login");
         pendingAuthEmail = cleanMail(mail);
         const b = $("#btnSendOtp"); if(b){ b.textContent = "دریافت کد تأیید ایمیل"; }
-        return authErr("ایمیل شما هنوز تأیید نشده است؛ دکمهٔ «دریافت کد تأیید ایمیل» را بزنید تا کد ۶ رقمی ارسال شود.");
+        return authErr("ایمیل شما هنوز تأیید نشده است؛ دکمهٔ «دریافت کد تأیید ایمیل» را بزنید تا کد ۸ رقمی ارسال شود.");
       }
       return authErr(faErr(error.message));
     }
-    if(!(data && data.session)) return authErr("نشست دریافت نشد؛ لطفاً با کد ۶ رقمی وارد شوید.");
+    if(!(data && data.session)) return authErr("نشست دریافت نشد؛ لطفاً با کد ۸ رقمی وارد شوید.");
     const meta = data && data.user ? data.user.user_metadata : null;
     return applyAuthSession(data, mail, (meta && meta.username) || cleanMail(mail).split("@")[0]);
   } finally { btn.disabled = false; btn.textContent = old; }
@@ -3985,7 +4024,7 @@ function wireSupabaseAuth(){
     if(event === "SIGNED_OUT"){ session = null; try{ localStorage.removeItem(AUTH_KEY); }catch(e){} chatTeardown(); applyPermissions(); showGate(); return; }
     if(event === "PASSWORD_RECOVERY"){          // فقط برای حالت قدیمی که کسی لینک را باز کند
       authForgot = true; authOtpOnly = false;
-      resetSignupVerify();                       // بازیابی از این نسخه فقط با کد ۶ رقمی انجام می‌شود
+      resetSignupVerify();                       // بازیابی از این نسخه فقط با کد ۸ رقمی انجام می‌شود
       hideGate(); setAuthMode("login");
       toast("برای تعیین گذرواژهٔ تازه، ایمیل را بزنید و «دریافت کد تأیید» را فشار دهید.");
       return;
